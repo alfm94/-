@@ -216,18 +216,14 @@
       <button class="btn ghost-dark" id="reconnectBtn" type="button" hidden>다시 연결</button>
     </div>
     <p class="invite-note">카톡 초대법: 이 주문서를 카톡으로 <b>공유</b>한 뒤, <b>초대 문구 복사</b>를 눌러 함께 붙여넣어 보내세요. 팀원은 링크를 열고 방 코드를 입력하면 같은 방에 입장해요. 링크 뒤에 <b>#방코드</b>를 붙여 열면 코드 입력 없이 바로 입장돼요.</p>
-    <p class="invite-note">공개 연결을 쓰는 구조라 <b>링크나 방 코드를 아는 사람은 이름과 주문을 볼 수 있어요.</b> 링크는 팀원에게만 보내고, 실명 대신 닉네임을 쓰는 걸 권해요.</p>
+    <p class="invite-note">공개 연결을 쓰는 구조라 <b>링크나 방 코드를 아는 사람은 주문을 볼 수 있어요.</b> 링크는 팀원에게만 보내세요.</p>
   </div>
 
   <section aria-labelledby="h-name">
-    <h2 id="h-name">1. 내 이름 <span class="hint">실명 대신 닉네임을 권해요</span></h2>
+    <h2 id="h-name">방 코드로 입장 <span class="hint">초대 링크로 열면 필요 없어요</span></h2>
     <div class="card">
       <div class="name-row">
-        <div class="field">
-          <label for="myName">이름</label>
-          <input id="myName" type="text" maxlength="12" placeholder="예: 커피요정" autocomplete="off" />
-        </div>
-        <div class="join-row">
+<div class="join-row">
           <div class="field">
             <label for="joinCode">다른 방 코드로 입장</label>
             <input id="joinCode" type="text" maxlength="16" placeholder="방 코드 입력" autocomplete="off" autocapitalize="characters" />
@@ -239,14 +235,14 @@
   </section>
 
   <section aria-labelledby="h-menu">
-    <h2 id="h-menu">2. 메뉴 고르기</h2>
+    <h2 id="h-menu">1. 메뉴 고르기</h2>
     <div class="tabs" id="catTabs" role="group" aria-label="메뉴 분류"></div>
     <div class="menu-grid" id="menuGrid"></div>
     <p class="price-note">가격은 대략치예요. 매장 키오스크와 다르면 메뉴를 눌러 가격을 고칠 수 있어요. 샷 추가 +600원 기준.</p>
   </section>
 
   <section aria-labelledby="h-team">
-    <h2 id="h-team">3. 팀 주문 현황 <span class="hint" id="teamHint"></span></h2>
+    <h2 id="h-team">2. 팀 주문 현황 <span class="hint" id="teamHint"></span></h2>
     <div id="teamList"></div>
   </section>
 
@@ -548,7 +544,7 @@ function acceptParticipant(p,seenNow){
   if(prev && v<prev.v) return false;
   others[id]={
     id:id,
-    name:String(p.name||"이름 없음").slice(0,20),
+    name:"주문",
     items:sanitizeItems(p.items),
     v:v,
     lastSeen:seenNow?Date.now():(prev?prev.lastSeen:0)
@@ -612,11 +608,11 @@ function removeParticipant(id,knownV){
 /* ============ 렌더링 ============ */
 function allPeople(){
   var people=[];
-  if(myName || myItems.length)
-    people.push({id:myId,name:myName||"나",items:myItems,me:true,lastSeen:Date.now()});
+  if(myItems.length)
+    people.push({id:myId,name:"내 주문",items:myItems,me:true,lastSeen:Date.now()});
   Object.keys(others).forEach(function(id){
     var o=others[id];
-    if(o.items.length || o.name) people.push(o);
+    if(o.items.length) people.push(o);
   });
   people.sort(function(a,b){
     if(a.me) return -1; if(b.me) return 1;
@@ -649,10 +645,10 @@ function renderTeam(){
   var people=allPeople();
   var withItems=people.filter(function(p){return p.items.length;});
   $("teamHint").textContent = withItems.length
-    ? withItems.length+"명 주문 중"+(mqttReady?" · 실시간":"")
+    ? withItems.length+"건 주문 중"+(mqttReady?" · 실시간":"")
     : "";
   if(!people.length){
-    $("teamList").innerHTML='<div class="card empty"><b>아직 주문이 없어요.</b><br>이름을 적고 메뉴를 골라보세요. 초대 문구를 카톡으로 보내면 팀원 주문도 여기에 나타나요.</div>';
+    $("teamList").innerHTML='<div class="card empty"><b>아직 주문이 없어요.</b><br>메뉴를 골라보세요. 초대 문구를 카톡으로 보내면 팀원 주문도 여기에 나타나요.</div>';
   }else{
     $("teamList").innerHTML=people.map(function(p){
       var total=p.items.reduce(function(s,it){return s+itemTotal(it);},0);
@@ -721,7 +717,7 @@ function summaryText(){
   people.forEach(function(p){ p.items.forEach(function(it){ cups+=it.qty; total+=itemTotal(it); }); });
   var lines=["[빽다방 팀 주문] 방 코드 "+room,"","— 메뉴별 —"];
   groups.forEach(function(g){ lines.push(g.label+" × "+g.qty); });
-  lines.push("","— 사람별 —");
+  lines.push("","— 주문별 —");
   people.forEach(function(p){
     var parts=p.items.map(function(it){
       var optTxt=it.opts.map(function(o){return o.label;}).join(", ");
@@ -877,25 +873,12 @@ $("catTabs").addEventListener("click",function(e){
 });
 $("menuGrid").addEventListener("click",function(e){
   var b=e.target.closest("[data-menu]"); if(!b) return;
-  if(!myName.trim()){
-    toast("먼저 이름을 적어주세요");
-    var inp=$("myName"); inp.classList.add("attention"); inp.focus();
-    inp.scrollIntoView({behavior:"smooth",block:"center"});
-    return;
-  }
   var id=b.getAttribute("data-menu");
   if(id==="__custom"){ openSheet(null,null); return; }
   var menu=MENUS.filter(function(m){return m.id===id;})[0];
   if(menu) openSheet(menu,null);
 });
 var nameTimer=null;
-$("myName").addEventListener("input",function(){
-  myName=this.value.trim().slice(0,12);
-  this.classList.remove("attention");
-  renderTeam();
-  clearTimeout(nameTimer);
-  nameTimer=setTimeout(function(){ myV=Date.now(); publishState(false); publishSnapSoon(); },500);
-});
 $("teamList").addEventListener("click",function(e){
   var edit=e.target.closest("[data-edit]");
   if(edit){
@@ -942,7 +925,7 @@ function inviteText(){
   return "[빽다방 팀 주문]\n"
     +"공유받은 주문서 링크를 열고 방 코드 "+room+" 을(를) 입력해 주세요.\n"
     +"링크 뒤에 #"+room+" 을 붙여 열면 코드 입력 없이 바로 입장돼요.\n"
-    +"닉네임 적고 메뉴 고르면 서로 실시간으로 보여요.";
+    +"메뉴만 고르면 서로 실시간으로 보여요.";
 }
 $("inviteBtn").onclick=function(){ copyText(inviteText(),"초대 문구를 복사했어요. 카톡에 붙여넣으세요"); };
 $("copyCodeBtn").onclick=function(){ copyText(room,"방 코드를 복사했어요"); };
