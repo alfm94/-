@@ -1,1395 +1,1005 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>빽다방 팀 주문서 — 점심 후 한 잔</title>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>빽다방 팀 주문서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-:root {
---paik-navy: #0B2A5B;
---paik-navy-dark: #071D40;
---paik-yellow: #FFE600;
---paik-yellow-hover: #F5DC00;
-}
-body {
-font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-background-color: #F4F6FA;
-color: #111827;
--webkit-tap-highlight-color: transparent;
-}
-.no-scrollbar::-webkit-scrollbar {
-display: none;
-}
-.no-scrollbar {
--ms-overflow-style: none;
-scrollbar-width: none;
-}
-@keyframes popIn {
-0% { transform: scale(0.92); opacity: 0; }
-100% { transform: scale(1); opacity: 1; }
-}
-.animate-pop {
-animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes spinSlot {
-0% { transform: translateY(-6px); opacity: 0.6; }
-50% { transform: translateY(4px); opacity: 1; }
-100% { transform: translateY(0); opacity: 1; }
-}
-.animate-slot {
-animation: spinSlot 0.12s ease-in-out infinite;
-}
+  :root{
+    --bg:#fffdf4; --card:#ffffff; --ink:#16213a; --sub:#5b657d; --line:#e7e2cf;
+    --yellow:#ffc800; --yellow-ink:#3a2c00; --navy:#16213a; --blue:#005bac;
+    --red:#d92d20; --green:#12805c; --amber:#b54708; --chip:#f4f1e2; --chip-on:#16213a;
+    --shadow:0 2px 0 rgba(22,33,58,.9);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11141d; --card:#1b1f2c; --ink:#f2f3f7; --sub:#a7aec2; --line:#2c3247;
+      --yellow:#ffc800; --yellow-ink:#3a2c00; --navy:#0b0e17; --blue:#6db3f2;
+      --red:#ff7a6e; --green:#4ade9e; --amber:#ffb25e; --chip:#262c3f; --chip-on:#ffc800;
+      --shadow:0 2px 0 rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    line-height:1.45;
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:880px;margin:0 auto;padding:14px 14px 28px}
+
+  /* 상단 방 바 */
+  .roombar{
+    background:var(--navy);color:#fff;border-radius:20px;padding:16px;
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  }
+  @media (prefers-color-scheme: dark){.roombar{border:1px solid var(--line)}}
+  .roombar .label{font-size:13px;color:#c9d2ea;font-weight:600}
+  .roomcode{font-size:clamp(22px,6.5vw,34px);font-weight:900;letter-spacing:.08em;word-break:break-all;color:var(--yellow);line-height:1.1;font-variant-numeric:tabular-nums}
+  .status{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;
+    background:rgba(255,255,255,.12);padding:7px 12px;border-radius:999px;min-height:36px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#98a2b3;flex:none}
+  .dot.on{background:#32d583}
+  .dot.wait{background:#ffb020;animation:pulse 1s infinite alternate}
+  .dot.off{background:#f04438}
+  @keyframes pulse{from{opacity:.35}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.dot.wait{animation:none}}
+  .roombtns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .btn{
+    border:2px solid var(--navy);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:var(--shadow);
+  }
+  .btn:active{transform:translateY(1px);box-shadow:none}
+  .btn.primary{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}
+  .btn.ghost-dark{background:transparent;color:#fff;border-color:rgba(255,255,255,.45);box-shadow:none}
+  .btn.small{min-height:40px;padding:7px 12px;font-size:14px;border-radius:11px}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .invite-note{width:100%;font-size:13.5px;color:#c9d2ea;margin:0}
+  .invite-note b{color:#fff}
+
+  section{margin-top:22px}
+  h2{font-size:19px;margin:0 0 10px;font-weight:900;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  h2 .hint{font-size:13px;color:var(--sub);font-weight:600}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+
+  .name-row{display:flex;gap:8px;flex-wrap:wrap}
+  .name-row .field{flex:1 1 180px}
+  .field label{display:block;font-size:13px;font-weight:800;color:var(--sub);margin-bottom:6px}
+  .field input{
+    width:100%;min-height:50px;border:2px solid var(--line);border-radius:13px;
+    padding:10px 14px;font-size:17px;font-weight:700;background:var(--card);
+  }
+  .field input.attention{border-color:var(--red)}
+  .join-row{display:flex;gap:8px;align-items:flex-end;flex:1 1 220px}
+  .join-row .field{flex:1}
+  .join-row input{text-transform:uppercase;letter-spacing:.12em;text-align:center}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;font-weight:800;font-size:15px;min-height:44px}
+  .tab[aria-pressed="true"]{background:var(--chip-on);color:var(--bg);border-color:var(--chip-on)}
+  @media (prefers-color-scheme: dark){.tab[aria-pressed="true"]{color:var(--yellow-ink)}}
+  .menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media (min-width:640px){.menu-grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:860px){.menu-grid{grid-template-columns:repeat(4,1fr)}}
+  .menu-item{
+    text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+    padding:14px;min-height:104px;display:flex;flex-direction:column;gap:4px;position:relative;
+  }
+  .menu-item:active{border-color:var(--yellow)}
+  .menu-item .nm{font-weight:900;font-size:16.5px;line-height:1.3}
+  .menu-item .pr{color:var(--sub);font-size:13.5px;font-weight:700;margin-top:auto}
+  .menu-item .pr b{color:var(--ink);font-size:15px}
+  .badge{position:absolute;top:10px;right:10px;background:var(--yellow);color:var(--yellow-ink);
+    font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;letter-spacing:.04em}
+  .menu-item.custom{border-style:dashed;align-items:center;justify-content:center;color:var(--sub);font-weight:800;font-size:16px}
+  .price-note{font-size:13px;color:var(--sub);margin:10px 2px 0}
+
+  .person{padding:14px 16px}
+  .person + .person{margin-top:10px}
+  .person.me{border-color:var(--yellow);border-width:2.5px}
+  .person-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .person-head .who{font-weight:900;font-size:17px}
+  .me-tag{background:var(--yellow);color:var(--yellow-ink);font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px}
+  .presence{font-size:12.5px;color:var(--sub);font-weight:700;display:inline-flex;gap:5px;align-items:center}
+  .presence .dot{width:8px;height:8px}
+  .person-head .spacer{flex:1}
+  .person-total{font-weight:900;font-variant-numeric:tabular-nums}
+  .icon-btn{border:none;background:transparent;color:var(--sub);font-weight:800;font-size:13.5px;
+    min-height:40px;min-width:44px;padding:6px 8px;border-radius:10px}
+  .icon-btn.confirm{color:#fff;background:var(--red)}
+  .items{list-style:none;margin:10px 0 0;padding:0}
+  .item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line)}
+  .item:first-child{border-top:none;padding-top:2px}
+  .item .main{flex:1;min-width:0}
+  .item .t{font-weight:800}
+  .temp{font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px;vertical-align:2px;margin-right:6px}
+  .temp.ice{background:#dbeafe;color:#1d4ed8}
+  .temp.hot{background:#ffe4e0;color:#c4320a}
+  @media (prefers-color-scheme: dark){.temp.ice{background:#1e3a5f;color:#93c5fd}.temp.hot{background:#4a2418;color:#fda48a}}
+  .item .opts{color:var(--sub);font-size:13.5px;font-weight:600}
+  .item .memo{color:var(--blue);font-size:13.5px;font-weight:700}
+  .item .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .item .acts{display:flex;flex-direction:column;gap:2px}
+  .item .acts .icon-btn{min-height:36px;padding:4px 8px}
+  .empty{color:var(--sub);font-weight:600;text-align:center;padding:26px 12px}
+  .empty b{color:var(--ink)}
+
+  .summary-lines{list-style:none;margin:0;padding:0}
+  .summary-lines li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line);font-weight:700}
+  .summary-lines li:first-child{border-top:none}
+  .summary-lines .q{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .grand{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:14px;border-top:2.5px solid var(--ink)}
+  .grand .g-label{font-weight:900;font-size:16px}
+  .grand .g-amt{font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+  .summary-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .summary-btns .btn{flex:1 1 160px}
+
+  .bottombar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:var(--card);border-top:2px solid var(--line);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .bottombar .inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bottombar .tot{flex:1;min-width:0}
+  .bottombar .tot .n{font-size:13px;color:var(--sub);font-weight:800}
+  .bottombar .tot .v{font-size:21px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+
+  /* 시트 */
+  .overlay{position:fixed;inset:0;background:rgba(10,14,26,.55);z-index:40;display:none}
+  .overlay.open{display:block}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);
+    border-radius:24px 24px 0 0;padding:20px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-height:92dvh;overflow-y:auto;
+  }
+  @media (min-width:640px){
+    .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);
+      width:min(480px,92vw);border-radius:24px}
+  }
+  .sheet h3{margin:0 0 4px;font-size:22px;font-weight:900}
+  .sheet .sub{color:var(--sub);font-size:13.5px;font-weight:600;margin:0 0 14px}
+  .seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+  .seg button{flex:1;border:none;background:transparent;border-radius:11px;font-weight:900;font-size:16px;min-height:50px;color:var(--sub)}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .seg button:disabled{opacity:.35}
+  .sheet .group{margin-top:16px}
+  .sheet .group > .glabel{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-weight:800;font-size:14.5px;min-height:44px}
+  .chip[aria-pressed="true"]{background:var(--chip-on);color:var(--bg);border-color:var(--chip-on)}
+  @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:var(--yellow-ink)}}
+  .chip .plus{color:var(--blue);font-size:13px}
+  .chip[aria-pressed="true"] .plus{color:inherit;opacity:.75}
+  .qty-row{display:flex;align-items:center;gap:14px}
+  .qty-btn{width:52px;height:52px;border-radius:16px;border:2px solid var(--navy);background:var(--card);
+    font-size:24px;font-weight:900;box-shadow:var(--shadow)}
+  .qty-val{font-size:24px;font-weight:900;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sheet .field input{font-size:16px}
+  .sheet-actions{display:flex;gap:8px;margin-top:20px}
+  .sheet-actions .btn{flex:1;padding:14px;font-size:16.5px}
+  .sheet-actions .btn.del{flex:0 0 auto;color:var(--red);border-color:var(--red)}
+
+  .copy-text{width:100%;min-height:150px;border:2px solid var(--line);border-radius:13px;padding:12px;
+    font-size:14.5px;background:var(--card);resize:vertical}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:60;
+    bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--navy);color:#fff;font-weight:800;font-size:14.5px;
+    padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;
+    max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 </style>
 </head>
-<body class="min-h-screen flex flex-col">
-<!-- Top Brand Header -->
-<header class="bg-[#0B2A5B] text-white sticky top-0 z-30 shadow-md">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-[#FFE600] text-[#0B2A5B] flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0">
-☕
-</div>
-<div>
-<div class="flex items-center gap-2 flex-wrap">
-<h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">빽다방 팀 주문서</h1>
-<span class="hidden sm:inline-block text-[11px] font-bold bg-[#FFE600] text-[#0B2A5B] px-2 py-0.5 rounded-full">점심 커피 타임</span>
-<span id="syncStatusBadge" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/15 text-blue-100 px-2 py-0.5 rounded-full">🟡 로컬 모드</span>
-</div>
-<p class="text-xs text-blue-200" id="todayDateText">오늘의 팀원별 메뉴를 한 번에 모아보세요</p>
-</div>
-</div>
-<div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-<button id="openSyncModalBtn" type="button"
-class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition shadow-sm cursor-pointer">
-<i data-lucide="radio" class="w-4 h-4"></i>
-<span class="hidden sm:inline">실시간 방 공유</span>
-<span class="sm:hidden">동시주문</span>
-</button>
-<button id="openRouletteBtn" type="button"
-class="inline-flex items-center gap-1.5 bg-[#FFE600] hover:bg-[#F5DC00] text-[#0B2A5B] font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition shadow-sm cursor-pointer">
-<i data-lucide="dices" class="w-4 h-4"></i>
-<span>오늘 뭐 마시지?</span>
-</button>
-<button id="openTreatBtn" type="button"
-class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl transition border border-white/15 cursor-pointer">
-<i data-lucide="trophy" class="w-4 h-4 text-[#FFE600]"></i>
-<span class="hidden sm:inline">커피 쏘기 뽑기</span>
-<span class="sm:hidden">쏘기</span>
-</button>
-</div>
-</div>
-</header>
-<!-- Team Member Bar -->
-<section class="bg-white border-b border-gray-200 sticky top-[64px] z-20 shadow-xs">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-<div class="flex items-center gap-2">
-<span class="text-xs font-bold uppercase tracking-wider text-[#0B2A5B]">현재 주문 중인 팀원</span>
-<span id="memberProgressBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#0B2A5B]">0/5명 완료</span>
-</div>
-<div class="flex items-center gap-2">
-<button id="loadPresetBtn" type="button"
-class="text-xs font-medium text-gray-600 hover:text-[#0B2A5B] bg-gray-100 hover:bg-gray-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-인기 픽 채우기
-</button>
-<button id="manageTeamBtn" type="button"
-class="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2A5B] bg-[#FFE600]/40 hover:bg-[#FFE600]/70 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-<i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-<span>팀원 관리</span>
-</button>
-</div>
-</div>
-<!-- Member Pills -->
-<div id="memberList" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-<!-- Rendered by JS -->
-</div>
-</div>
-</section>
-<!-- Main Workspace -->
-<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 pb-28 lg:pb-8">
-<!-- Left Column: Menu Browser -->
-<section class="lg:col-span-8 flex flex-col gap-4">
-<!-- Search & Quick Filters -->
-<div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-200/80 flex flex-col gap-3">
-<div class="flex flex-col sm:flex-row gap-2.5">
-<div class="relative flex-1">
-<i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-<input id="searchInput" type="text" placeholder="메뉴 검색 (예: 아메리카노, 아샷추, 연유, 소금빵...)"
-class="w-full pl-10 pr-9 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B2A5B] focus:bg-white transition" />
-<button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 cursor-pointer">
-<i data-lucide="x" class="w-4 h-4"></i>
-</button>
-</div>
-<!-- Active Member Option Selector -->
-<div class="flex items-center gap-1.5 bg-blue-50/80 border border-blue-100 rounded-xl px-3 py-1.5 shrink-0">
-<span class="text-xs font-bold text-[#0B2A5B] whitespace-nowrap">요청사항:</span>
-<select id="optionSelect" class="text-xs font-semibold bg-transparent text-[#0B2A5B] focus:outline-none cursor-pointer">
-<option value="">기본</option>
-<option value="연하게">연하게</option>
-<option value="얼음 적게">얼음 적게</option>
-<option value="얼음 많이">얼음 많이</option>
-<option value="시럽 빼고">시럽 빼고</option>
-<option value="샷 추가(+600원)">샷 추가(+600원)</option>
-<option value="덜 달게">덜 달게</option>
-</select>
-</div>
-</div>
-<!-- Category Tabs -->
-<div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-<!-- Rendered by JS -->
-</div>
-<!-- Quick Filter Chips -->
-<div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-gray-100">
-<span class="text-[11px] font-semibold text-gray-400 mr-1">빠른 필터</span>
-<button type="button" data-filter="popular" class="quick-filter-btn text-xs font-medium px-2.5 py-1 rounded-full border border-gray-200 text-gray-600 hover:border-[#0B2A5B] transition cursor-pointer">🔥 인기 메뉴</button>
-<button type="button" data-filter="iced" class="quick-filter-btn text-xs font-medium px-2.5 py-1 rounded-full border border-gray-200 text-gray-600 hover:border-blue-500 transition cursor-pointer">🧊 ICED 가능</button>
-<button type="button" data-filter="hot" class="quick-filter-btn text-xs font-medium px-2.5 py-1 rounded-full border border-gray-200 text-gray-600 hover:border-red-400 transition cursor-pointer">☕ HOT 가능</button>
-<button type="button" data-filter="under3500" class="quick-filter-btn text-xs font-medium px-2.5 py-1 rounded-full border border-gray-200 text-gray-600 hover:border-emerald-500 transition cursor-pointer">💸 3,500원 이하</button>
-<button type="button" data-filter="decaf" class="quick-filter-btn text-xs font-medium px-2.5 py-1 rounded-full border border-gray-200 text-gray-600 hover:border-purple-500 transition cursor-pointer">🌙 디카페인</button>
-</div>
-</div>
-<!-- Menu Count & Current Target Banner -->
-<div class="flex items-center justify-between px-1">
-<p class="text-xs sm:text-sm text-gray-600">
-<span id="activeMemberBannerName" class="font-extrabold text-[#0B2A5B]">팀장님</span>님의 메뉴를 고르고 있어요
-</p>
-<span id="menuCountText" class="text-xs font-medium text-gray-500">총 0개 메뉴</span>
-</div>
-<!-- Menu Grid -->
-<div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-<!-- Rendered by JS -->
-</div>
-</section>
-<!-- Right Column: Team Order Summary (Desktop) -->
-<aside class="hidden lg:block lg:col-span-4">
-<div class="bg-white rounded-2xl shadow-sm border border-gray-200/90 sticky top-[156px] flex flex-col max-h-[calc(100vh-176px)] overflow-hidden">
-<!-- Summary Header -->
-<div class="bg-[#0B2A5B] text-white px-5 py-4 flex items-center justify-between">
-<div>
-<h2 class="font-extrabold text-base flex items-center gap-2">
-<i data-lucide="receipt" class="w-4 h-4 text-[#FFE600]"></i>
-오늘의 팀 주문서
-</h2>
-<p id="desktopOrderSubtitle" class="text-xs text-blue-200 mt-0.5">메뉴를 담아주세요</p>
-</div>
-<button id="resetAllBtnDesktop" type="button" title="주문 전체 비우기"
-class="text-xs font-semibold text-blue-200 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-초기화
-</button>
-</div>
-<!-- View Mode Switcher -->
-<div class="p-2 bg-gray-50 border-b border-gray-200 grid grid-cols-2 gap-1.5">
-<button type="button" data-summary-tab="grouped"
-class="summary-tab-btn py-1.5 text-xs font-bold rounded-lg transition cursor-pointer bg-white text-[#0B2A5B] shadow-xs">
-키오스크 합산
-</button>
-<button type="button" data-summary-tab="byMember"
-class="summary-tab-btn py-1.5 text-xs font-bold rounded-lg transition cursor-pointer text-gray-500 hover:text-gray-800">
-팀원별 내역
-</button>
-</div>
-<!-- Order Items List -->
-<div id="desktopOrderList" class="flex-1 overflow-y-auto p-4 space-y-2.5 min-h-[200px]">
-<!-- Rendered by JS -->
-</div>
-<!-- Totals & Actions -->
-<div class="border-t border-gray-200 bg-gray-50/90 p-4 space-y-3">
-<div class="space-y-1.5">
-<div class="flex items-center justify-between text-xs text-gray-600">
-<span>총 수량 / 참여 인원</span>
-<span id="desktopCountInfo" class="font-semibold text-gray-800">0잔 · 0명</span>
-</div>
-<div class="flex items-center justify-between text-xs text-gray-600">
-<span>1인당 평균 (1/N)</span>
-<span id="desktopPerPerson" class="font-semibold text-[#0B2A5B]">0원</span>
-</div>
-<div class="flex items-center justify-between pt-1 border-t border-gray-200">
-<span class="text-sm font-bold text-gray-900">총 결제 금액</span>
-<span id="desktopTotalPrice" class="text-xl font-extrabold text-[#0B2A5B]">0원</span>
-</div>
-</div>
-<button id="copyOrderBtnDesktop" type="button"
-class="w-full py-3 bg-[#FFE600] hover:bg-[#F5DC00] text-[#0B2A5B] font-extrabold text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
-<i data-lucide="copy" class="w-4 h-4"></i>
-<span>카톡 / 슬랙 주문서 복사</span>
-</button>
-</div>
-</div>
-</aside>
-</main>
-<!-- Mobile Bottom Sticky Bar -->
-<div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-gray-200 shadow-lg px-4 py-3">
-<div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-<button id="openMobileOrderModalBtn" type="button" class="flex-1 flex items-center justify-between bg-[#0B2A5B] text-white px-4 py-3 rounded-xl shadow-sm cursor-pointer">
-<div class="flex items-center gap-2.5">
-<span id="mobileBadgeCount" class="bg-[#FFE600] text-[#0B2A5B] text-xs font-extrabold w-6 h-6 rounded-full flex items-center justify-center">0</span>
-<div class="text-left">
-<div class="text-xs font-bold leading-tight">주문서 보기</div>
-<div id="mobilePerPersonText" class="text-[11px] text-blue-200">1/N 0원</div>
-</div>
-</div>
-<span id="mobileTotalPrice" class="text-base font-extrabold text-[#FFE600]">0원</span>
-</button>
-<button id="copyOrderBtnMobile" type="button" title="주문서 복사"
-class="bg-[#FFE600] hover:bg-[#F5DC00] text-[#0B2A5B] p-3.5 rounded-xl font-bold shadow-sm cursor-pointer">
-<i data-lucide="copy" class="w-5 h-5"></i>
-</button>
-</div>
-</div>
-<!-- Mobile Order Sheet Modal -->
-<div id="mobileOrderModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-<div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[85vh] flex flex-col overflow-hidden animate-pop">
-<div class="bg-[#0B2A5B] text-white px-5 py-4 flex items-center justify-between">
-<div>
-<h3 class="font-extrabold text-base">오늘의 팀 주문서</h3>
-<p id="mobileModalSubtitle" class="text-xs text-blue-200">0잔 · 0명 참여</p>
-</div>
-<div class="flex items-center gap-2">
-<button id="resetAllBtnMobile" type="button" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg cursor-pointer">초기화</button>
-<button id="closeMobileOrderModalBtn" type="button" class="p-1.5 hover:bg-white/10 rounded-lg cursor-pointer">
-<i data-lucide="x" class="w-5 h-5"></i>
-</button>
-</div>
-</div>
-<div class="p-2 bg-gray-50 border-b border-gray-200 grid grid-cols-2 gap-1.5">
-<button type="button" data-summary-tab="grouped" class="summary-tab-btn-mobile py-2 text-xs font-bold rounded-lg bg-white text-[#0B2A5B] shadow-xs cursor-pointer">키오스크 합산</button>
-<button type="button" data-summary-tab="byMember" class="summary-tab-btn-mobile py-2 text-xs font-bold rounded-lg text-gray-500 cursor-pointer">팀원별 내역</button>
-</div>
-<div id="mobileOrderList" class="flex-1 overflow-y-auto p-4 space-y-2.5">
-<!-- Rendered by JS -->
-</div>
-<div class="border-t border-gray-200 p-4 bg-gray-50 space-y-3">
-<div class="flex items-center justify-between">
-<span class="text-sm font-bold text-gray-800">총 결제 금액</span>
-<span id="mobileModalTotalPrice" class="text-xl font-extrabold text-[#0B2A5B]">0원</span>
-</div>
-<button id="copyOrderBtnMobileModal" type="button"
-class="w-full py-3 bg-[#FFE600] text-[#0B2A5B] font-extrabold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer">
-<i data-lucide="copy" class="w-4 h-4"></i>
-<span>카톡 / 슬랙 주문서 복사</span>
-</button>
-</div>
-</div>
-</div>
-<!-- Team Management Modal -->
-<div id="teamModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-<div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-pop">
-<div class="bg-[#0B2A5B] text-white px-5 py-4 flex items-center justify-between">
-<h3 class="font-extrabold text-base flex items-center gap-2">
-<i data-lucide="users" class="w-4 h-4 text-[#FFE600]"></i>
-팀원 관리
-</h3>
-<button id="closeTeamModalBtn" type="button" class="p-1 hover:bg-white/10 rounded-lg cursor-pointer">
-<i data-lucide="x" class="w-5 h-5"></i>
-</button>
-</div>
-<div class="p-5 space-y-4">
-<form id="addMemberForm" class="flex gap-2">
-<input id="newMemberInput" type="text" maxlength="12" placeholder="새 팀원 이름 (예: 영희)"
-class="flex-1 px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]" />
-<button type="submit" class="px-4 py-2.5 bg-[#0B2A5B] hover:bg-[#071D40] text-white text-sm font-bold rounded-xl transition cursor-pointer">
-추가
-</button>
-</form>
-<div>
-<p class="text-xs font-bold text-gray-500 mb-2">현재 팀원 목록 (클릭하여 삭제 가능)</p>
-<div id="teamModalList" class="space-y-2 max-h-60 overflow-y-auto">
-<!-- Rendered by JS -->
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Random Menu Roulette Modal ("오늘 뭐 마시지?") -->
-<div id="rouletteModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-<div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-pop">
-<div class="bg-[#0B2A5B] text-white px-5 py-4 flex items-center justify-between">
-<h3 class="font-extrabold text-base flex items-center gap-2">
-<i data-lucide="dices" class="w-4 h-4 text-[#FFE600]"></i>
-오늘 뭐 마시지? 랜덤 추천
-</h3>
-<button id="closeRouletteModalBtn" type="button" class="p-1 hover:bg-white/10 rounded-lg cursor-pointer">
-<i data-lucide="x" class="w-5 h-5"></i>
-</button>
-</div>
-<div class="p-5 space-y-4 text-center">
-<div class="flex flex-wrap justify-center gap-1.5">
-<button type="button" data-pool="all" class="roulette-pool-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#0B2A5B] text-white cursor-pointer">전체 음료</button>
-<button type="button" data-pool="coffee" class="roulette-pool-btn px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 cursor-pointer">커피만</button>
-<button type="button" data-pool="noncoffee" class="roulette-pool-btn px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 cursor-pointer">논커피/티</button>
-<button type="button" data-pool="sweet" class="roulette-pool-btn px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 cursor-pointer">달달한 거</button>
-</div>
-<div class="bg-gradient-to-br from-blue-50 to-yellow-50 border-2 border-[#0B2A5B]/15 rounded-2xl p-6 min-h-[140px] flex flex-col items-center justify-center">
-<div id="rouletteEmoji" class="text-4xl mb-2">🎰</div>
-<div id="rouletteResultName" class="text-lg font-extrabold text-[#0B2A5B]">버튼을 눌러 메뉴를 뽑아보세요!</div>
-<div id="rouletteResultMeta" class="text-xs text-gray-500 mt-1">선택한 팀원에게 바로 담을 수 있어요</div>
-</div>
-<div class="flex gap-2">
-<button id="spinRouletteBtn" type="button"
-class="flex-1 py-3 bg-[#FFE600] hover:bg-[#F5DC00] text-[#0B2A5B] font-extrabold text-sm rounded-xl transition cursor-pointer">
-돌리기! 🎲
-</button>
-<button id="pickRouletteBtn" type="button" disabled
-class="flex-1 py-3 bg-[#0B2A5B] disabled:bg-gray-300 text-white font-extrabold text-sm rounded-xl transition cursor-pointer disabled:cursor-not-allowed">
-<span id="pickRouletteTarget">팀장님</span> 주문에 담기
-</button>
-</div>
-</div>
-</div>
-</div>
-<!-- Coffee Treat Picker Modal ("커피 쏘기 뽑기") -->
-<div id="treatModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-<div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-pop">
-<div class="bg-[#0B2A5B] text-white px-5 py-4 flex items-center justify-between">
-<h3 class="font-extrabold text-base flex items-center gap-2">
-<i data-lucide="trophy" class="w-4 h-4 text-[#FFE600]"></i>
-오늘의 커피 쏘기 당첨자
-</h3>
-<button id="closeTreatModalBtn" type="button" class="p-1 hover:bg-white/10 rounded-lg cursor-pointer">
-<i data-lucide="x" class="w-5 h-5"></i>
-</button>
-</div>
-<div class="p-5 space-y-4 text-center">
-<p class="text-xs text-gray-500">주문에 참여한 팀원 중 한 명을 공정하게 추첨합니다!</p>
-<div id="treatCandidates" class="flex flex-wrap justify-center gap-1.5">
-<!-- Rendered by JS -->
-</div>
-<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 min-h-[120px] flex flex-col items-center justify-center">
-<div id="treatWinnerEmoji" class="text-4xl mb-2">☕</div>
-<div id="treatWinnerName" class="text-xl font-extrabold text-[#0B2A5B]">누가 쏠까요?</div>
-<div id="treatWinnerAmount" class="text-xs text-gray-600 mt-1">총 결제 금액: 0원</div>
-</div>
-<button id="spinTreatBtn" type="button"
-class="w-full py-3 bg-[#FFE600] hover:bg-[#F5DC00] text-[#0B2A5B] font-extrabold text-sm rounded-xl transition cursor-pointer">
-당첨자 추첨하기 🎉
-</button>
-</div>
-</div>
-</div>
-<!-- Real-time Sync & Room Modal -->
-<div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-<div class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-pop max-h-[90vh] flex flex-col">
-<div class="bg-[#0B2A5B] text-white px-5 py-4 flex items-center justify-between shrink-0">
-<h3 class="font-extrabold text-base flex items-center gap-2">
-<i data-lucide="radio" class="w-4 h-4 text-emerald-400"></i>
-실시간 동시 주문 (방 공유)
-</h3>
-<button id="closeSyncModalBtn" type="button" class="p-1 hover:bg-white/10 rounded-lg cursor-pointer">
-<i data-lucide="x" class="w-5 h-5"></i>
-</button>
-</div>
-<div class="p-5 space-y-4 overflow-y-auto">
-<!-- Connection Status Box -->
-<div id="syncModalStatusBox" class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
-<div>
-<div id="syncModalStatusTitle" class="text-xs font-extrabold text-gray-800">🟡 로컬 모드 (같은 브라우저 탭 간 동기화만 활성)</div>
-<div id="syncModalStatusDesc" class="text-[11px] text-gray-500 mt-0.5">여러 스마트폰에서 동시에 고르려면 아래 Firebase 주소를 연결하세요.</div>
-</div>
-<span id="syncLastTime" class="text-[10px] font-semibold text-gray-400 shrink-0"></span>
-</div>
-<!-- Room Code -->
-<div>
-<label class="block text-xs font-bold text-gray-700 mb-1.5">우리 팀 방 코드</label>
-<div class="flex gap-2">
-<input id="roomCodeInput" type="text" maxlength="24" placeholder="예: team-lunch-1"
-class="flex-1 px-3.5 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]" />
-<button id="randomRoomBtn" type="button"
-class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition cursor-pointer shrink-0">
-새 방 코드
-</button>
-<button id="applyRoomBtn" type="button"
-class="px-3.5 py-2 bg-[#0B2A5B] hover:bg-[#071D40] text-white text-xs font-bold rounded-xl transition cursor-pointer shrink-0">
-입장
-</button>
-</div>
-</div>
-<!-- Firebase RTDB URL -->
-<div>
-<label class="block text-xs font-bold text-gray-700 mb-1.5">
-Firebase Realtime Database 주소 <span class="text-gray-400 font-normal">(실시간 동기화용)</span>
-</label>
-<div class="flex gap-2">
-<input id="firebaseUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"
-class="flex-1 px-3.5 py-2 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]" />
-<button id="saveFirebaseBtn" type="button"
-class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition cursor-pointer shrink-0">
-연결
-</button>
-</div>
-<div class="flex items-center justify-between mt-1.5">
-<span id="firebaseErrorText" class="text-[11px] text-red-500 font-medium hidden"></span>
-<button id="disconnectFirebaseBtn" type="button" class="text-[11px] text-gray-400 hover:text-red-500 underline cursor-pointer ml-auto">연결 해제</button>
-</div>
-</div>
-<!-- Share Link Button -->
-<div class="pt-1">
-<button id="copyRoomLinkBtn" type="button"
-class="w-full py-3 bg-[#FFE600] hover:bg-[#F5DC00] text-[#0B2A5B] font-extrabold text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
-<i data-lucide="share-2" class="w-4 h-4"></i>
-<span>카톡 공유용 동시 주문 링크 복사</span>
-</button>
-<p class="text-[11px] text-gray-400 text-center mt-1.5">링크에 방 코드와 DB 주소가 자동 포함되어, 팀원은 클릭만 하면 바로 합류할 수 있어요.</p>
-</div>
-<!-- Quick Setup Guide -->
-<div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-[11px] text-gray-600 space-y-1.5">
-<div class="font-extrabold text-[#0B2A5B]">💡 무료 실시간 연동 3단계 (총무 1명만 설정)</div>
-<p>1. <b>Firebase 콘솔</b>에서 새 프로젝트 생성 → <b>Realtime Database</b> 만들기 (테스트 모드 시작)</p>
-<p>2. 생성된 <code class="bg-white px-1 py-0.5 rounded border border-blue-200">https://...firebaseio.com</code> 주소를 위 칸에 넣고 <b>연결</b> 클릭</p>
-<p>3. 이 HTML 파일을 GitHub Pages / Netlify 등에 올린 뒤 <b>링크 복사</b>해서 카톡방에 공유!</p>
-</div>
-</div>
-</div>
-</div>
-<!-- Toast Notification -->
-<div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200">
-<div id="toastInner" class="bg-gray-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
-<span id="toastText">복사되었습니다!</span>
-</div>
-</div>
+<body>
+<div class="wrap">
+
+  <div class="roombar">
+    <div>
+      <div class="label">팀 주문방 코드</div>
+      <div class="roomcode" id="roomCode">------</div>
+    </div>
+    <span class="status" id="connStatus"><span class="dot wait" id="connDot"></span><span id="connText">연결 중…</span></span>
+    <div class="roombtns">
+      <button class="btn primary" id="inviteBtn" type="button">초대 문구 복사</button>
+      <button class="btn ghost-dark" id="copyCodeBtn" type="button">방 코드만 복사</button>
+      <button class="btn ghost-dark" id="newRoomBtn" type="button">새 주문방</button>
+      <button class="btn ghost-dark" id="reconnectBtn" type="button" hidden>다시 연결</button>
+    </div>
+    <p class="invite-note">카톡 초대법: 이 주문서를 카톡으로 <b>공유</b>한 뒤, <b>초대 문구 복사</b>를 눌러 함께 붙여넣어 보내세요. 팀원은 링크를 열고 방 코드를 입력하면 같은 방에 입장해요. 링크 뒤에 <b>#방코드</b>를 붙여 열면 코드 입력 없이 바로 입장돼요.</p>
+    <p class="invite-note">공개 연결을 쓰는 구조라 <b>링크나 방 코드를 아는 사람은 이름과 주문을 볼 수 있어요.</b> 링크는 팀원에게만 보내고, 실명 대신 닉네임을 쓰는 걸 권해요.</p>
+  </div>
+
+  <section aria-labelledby="h-name">
+    <h2 id="h-name">1. 내 이름 <span class="hint">실명 대신 닉네임을 권해요</span></h2>
+    <div class="card">
+      <div class="name-row">
+        <div class="field">
+          <label for="myName">이름</label>
+          <input id="myName" type="text" maxlength="12" placeholder="예: 커피요정" autocomplete="off" />
+        </div>
+        <div class="join-row">
+          <div class="field">
+            <label for="joinCode">다른 방 코드로 입장</label>
+            <input id="joinCode" type="text" maxlength="16" placeholder="방 코드 입력" autocomplete="off" autocapitalize="characters" />
+          </div>
+          <button class="btn" id="joinBtn" type="button">입장</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-menu">
+    <h2 id="h-menu">2. 메뉴 고르기</h2>
+    <div class="tabs" id="catTabs" role="group" aria-label="메뉴 분류"></div>
+    <div class="menu-grid" id="menuGrid"></div>
+    <p class="price-note">가격은 대략치예요. 매장 키오스크와 다르면 메뉴를 눌러 가격을 고칠 수 있어요. 샷 추가 +600원 기준.</p>
+  </section>
+
+  <section aria-labelledby="h-team">
+    <h2 id="h-team">3. 팀 주문 현황 <span class="hint" id="teamHint"></span></h2>
+    <div id="teamList"></div>
+  </section>
+
+  <section aria-labelledby="h-sum">
+    <h2 id="h-sum">주문 요약</h2>
+    <div class="card">
+      <ul class="summary-lines" id="summaryLines"></ul>
+      <div class="grand">
+        <span class="g-label" id="grandLabel">총 0잔</span>
+        <span class="g-amt" id="grandAmt">0원</span>
+      </div>
+      <div class="summary-btns">
+        <button class="btn primary" id="copySummaryBtn" type="button">주문 요약 복사 (카톡용)</button>
+        <button class="btn" id="clearMineBtn" type="button">내 주문 비우기</button>
+      </div>
+      <p class="price-note">한 명이라도 주문서를 열어두면 팀 주문이 유지돼요. 다 골랐으면 요약을 복사해 카톡에 붙여넣거나, 이 화면을 보고 키오스크에서 주문하세요.</p>
+    </div>
+  </section>
+</div>
+
+<div class="bottombar">
+  <div class="inner">
+    <div class="tot">
+      <div class="n" id="barCount">총 0잔</div>
+      <div class="v" id="barTotal">0원</div>
+    </div>
+    <button class="btn primary" id="barCopyBtn" type="button">요약 복사</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-// 2026년 빽다방 실제 메뉴 및 가격 데이터
-const MENU_DATA = [
-// 커피
-{ id: 'c1', name: '아메리카노', category: '커피', emoji: '☕', popular: true, prices: { HOT: 2000, ICED: 2300 }, desc: '빽다방 시그니처 가성비 아메리카노' },
-{ id: 'c2', name: '원조커피', category: '커피', emoji: '🥤', popular: true, prices: { HOT: 3000, ICED: 3000 }, desc: '달달하고 진한 빽다방 대표 믹스 스타일 커피' },
-{ id: 'c3', name: '원조커피 제로슈거', category: '커피', emoji: '🥤', popular: true, prices: { HOT: 3000, ICED: 3000 }, desc: '당류 걱정 없이 즐기는 원조커피' },
-{ id: 'c4', name: '아이스티샷추가(아샷추)', category: '커피', emoji: '🍑', popular: true, prices: { ICED: 3900 }, desc: '달콤한 복숭아 아이스티 + 에스프레소 샷' },
-{ id: 'c5', name: '카페라떼', category: '커피', emoji: '🥛', popular: true, prices: { HOT: 3700, ICED: 3700 }, desc: '고소한 우유와 에스프레소의 조화' },
-{ id: 'c6', name: '바닐라라떼', category: '커피', emoji: '🍦', popular: true, prices: { HOT: 4200, ICED: 4200 }, desc: '부드러운 바닐라 향이 감도는 달콤한 라떼' },
-{ id: 'c7', name: '달달연유라떼', category: '커피', emoji: '🍯', popular: true, prices: { HOT: 4200, ICED: 4200 }, desc: '진한 연유가 들어간 달콤한 라떼' },
-{ id: 'c8', name: '헤이즐넛 아메리카노', category: '커피', emoji: '🌰', popular: false, prices: { HOT: 2500, ICED: 2800 }, desc: '은은한 헤이즐넛 향의 아메리카노' },
-{ id: 'c9', name: '꿀 아메리카노', category: '커피', emoji: '🍯', popular: false, prices: { HOT: 3000, ICED: 3300 }, desc: '국내산 꿀이 더해진 부드러운 아메리카노' },
-{ id: 'c10', name: '헤이즐넛라떼', category: '커피', emoji: '🌰', popular: false, prices: { HOT: 4200, ICED: 4200 }, desc: '고소한 헤이즐넛 풍미의 라떼' },
-{ id: 'c11', name: '카페모카', category: '커피', emoji: '🍫', popular: false, prices: { HOT: 4200, ICED: 4200 }, desc: '초콜릿과 에스프레소의 달콤한 조합' },
-{ id: 'c12', name: '카라멜마키아또', category: '커피', emoji: '🍮', popular: false, prices: { HOT: 4200, ICED: 4200 }, desc: '달콤한 카라멜 드리즐 라떼' },
-{ id: 'c13', name: '콜드브루', category: '커피', emoji: '🧊', popular: false, prices: { HOT: 4500, ICED: 4500 }, desc: '깔끔하고 깊은 풍미의 콜드브루' },
-{ id: 'c14', name: '콜드브루라떼', category: '커피', emoji: '🥛', popular: false, prices: { HOT: 5000, ICED: 5000 }, desc: '부드러운 콜드브루 밀크 라떼' },
-{ id: 'c15', name: '코코넛카페라떼', category: '커피', emoji: '🥥', popular: false, prices: { HOT: 5000, ICED: 5000 }, desc: '달콤한 코코넛 향이 어우러진 라떼' },
-{ id: 'c16', name: '흑당버블카페라떼', category: '커피', emoji: '🧋', popular: false, prices: { ICED: 5100 }, desc: '쫀득한 타피오카 펄과 흑당 카페라떼' },
-{ id: 'c17', name: '바나나카페라떼', category: '커피', emoji: '🍌', popular: false, prices: { HOT: 4600, ICED: 4600 }, desc: '달콤한 바나나 우유와 커피의 만남' },
-// 디카페인
-{ id: 'd1', name: '디카페인 아메리카노', category: '디카페인', emoji: '🌙', popular: true, prices: { HOT: 2800, ICED: 3000 }, desc: '카페인 부담 없는 깔끔한 아메리카노' },
-{ id: 'd2', name: '디카페인 카페라떼', category: '디카페인', emoji: '🌙', popular: false, prices: { HOT: 4200, ICED: 4200 }, desc: '오후에도 편하게 마시는 디카페인 라떼' },
-{ id: 'd3', name: '디카페인 바닐라라떼', category: '디카페인', emoji: '🌙', popular: false, prices: { HOT: 4900, ICED: 4900 }, desc: '달콤한 디카페인 바닐라라떼' },
-{ id: 'd4', name: '디카페인 아이스티샷추가', category: '디카페인', emoji: '🍑', popular: false, prices: { ICED: 4100 }, desc: '디카페인 샷으로 즐기는 아샷추' },
-{ id: 'd5', name: '디카페인 달달연유라떼', category: '디카페인', emoji: '🍯', popular: false, prices: { HOT: 4900, ICED: 4900 }, desc: '카페인 걱정 없는 달달연유라떼' },
-{ id: 'd6', name: '디카페인 콜드브루', category: '디카페인', emoji: '🧊', popular: false, prices: { HOT: 4500, ICED: 4500 }, desc: '부드러운 디카페인 콜드브루' },
-// 대용량(빽사이즈)
-{ id: 'b1', name: '빽사이즈 아메리카노', category: '대용량', emoji: '🛢️', popular: true, prices: { ICED: 3800 }, desc: '오후 내내 마시는 1L급 대용량 아메리카노' },
-{ id: 'b2', name: '빽사이즈 원조커피', category: '대용량', emoji: '🛢️', popular: true, prices: { ICED: 4000 }, desc: '원조커피를 넉넉한 빽사이즈로' },
-{ id: 'b3', name: '빽사이즈 복숭아아이스티', category: '대용량', emoji: '🍑', popular: true, prices: { ICED: 4300 }, desc: '시원하고 달콤한 대용량 아이스티' },
-{ id: 'b4', name: '빽사이즈 아이스티샷추가', category: '대용량', emoji: '🍑', popular: true, prices: { ICED: 5000 }, desc: '아샷추 매니아를 위한 빽사이즈' },
-{ id: 'b5', name: '빽사이즈 카페라떼', category: '대용량', emoji: '🥛', popular: false, prices: { ICED: 5300 }, desc: '든든한 대용량 아이스 카페라떼' },
-{ id: 'b6', name: '빽사이즈 바닐라라떼', category: '대용량', emoji: '🍦', popular: false, prices: { ICED: 7000 }, desc: '대용량으로 즐기는 바닐라라떼' },
-{ id: 'b7', name: '빽사이즈 초코라떼', category: '대용량', emoji: '🍫', popular: false, prices: { ICED: 5500 }, desc: '달콤함 가득한 대용량 초코라떼' },
-{ id: 'b8', name: '빽사이즈 식혜', category: '대용량', emoji: '🌾', popular: false, prices: { ICED: 4800 }, desc: '전통 식혜를 빽사이즈로 시원하게' },
-// 신메뉴/시즌
-{ id: 'n1', name: '말차크림라떼', category: '신메뉴/시즌', emoji: '🍵', popular: true, prices: { ICED: 4800 }, desc: '진한 말차 위에 부드러운 크림이 올라간 시즌 라떼' },
-{ id: 'n2', name: '말차크림망고스무디', category: '신메뉴/시즌', emoji: '🥭', popular: false, prices: { ICED: 5800 }, desc: '달콤한 망고 스무디와 말차 크림의 조합' },
-{ id: 'n3', name: '율무아몬드라떼', category: '신메뉴/시즌', emoji: '🥜', popular: false, prices: { HOT: 4300, ICED: 4300 }, desc: '고소한 율무와 아몬드의 든든한 한 잔' },
-{ id: 'n4', name: '율무라떼', category: '신메뉴/시즌', emoji: '🌾', popular: false, prices: { HOT: 3800, ICED: 3800 }, desc: '따뜻하고 고소한 전통 율무라떼' },
-{ id: 'n5', name: '꿀밤라떼', category: '신메뉴/시즌', emoji: '🌰', popular: false, prices: { HOT: 4300, ICED: 4300 }, desc: '달콤한 꿀과 밤이 어우러진 시즌 라떼' },
-{ id: 'n6', name: '고구마라떼', category: '신메뉴/시즌', emoji: '🍠', popular: false, prices: { HOT: 4300, ICED: 4300 }, desc: '부드럽고 달콤한 군고구마 풍미 라떼' },
-{ id: 'n7', name: '사과품은 유자티', category: '신메뉴/시즌', emoji: '🍎', popular: false, prices: { HOT: 4300, ICED: 4300 }, desc: '상큼한 사과와 향긋한 유자의 만남' },
-{ id: 'n8', name: '생강차', category: '신메뉴/시즌', emoji: '🫚', popular: false, prices: { HOT: 3800, ICED: 3800 }, desc: '몸을 따뜻하게 녹여주는 진한 생강차' },
-{ id: 'n9', name: '뱅쇼', category: '신메뉴/시즌', emoji: '🍷', popular: false, prices: { HOT: 4300, ICED: 4300 }, desc: '과일과 시나몬 향의 논알코올 뱅쇼' },
-// 음료/티
-{ id: 't1', name: '복숭아아이스티', category: '음료/티', emoji: '🍑', popular: true, prices: { ICED: 3300 }, desc: '언제 마셔도 상큼 달콤한 복숭아 아이스티' },
-{ id: 't2', name: '아이스티 망고추가(아망추)', category: '음료/티', emoji: '🥭', popular: true, prices: { ICED: 4300 }, desc: '아이스티 속에 달콤한 망고 토핑 가득' },
-{ id: 't3', name: '초코라떼', category: '음료/티', emoji: '🍫', popular: false, prices: { HOT: 4000, ICED: 4000 }, desc: '진하고 달콤한 클래식 초코라떼' },
-{ id: 't4', name: '말차라떼', category: '음료/티', emoji: '🍵', popular: false, prices: { HOT: 4300, ICED: 4300 }, desc: '쌉싸름하고 부드러운 말차라떼' },
-{ id: 't5', name: '딸기라떼', category: '음료/티', emoji: '🍓', popular: true, prices: { ICED: 4300 }, desc: '상큼한 딸기 과육이 씹히는 라떼' },
-{ id: 't6', name: '토피넛라떼', category: '음료/티', emoji: '🥜', popular: false, prices: { HOT: 4000, ICED: 4000 }, desc: '고소하고 달콤한 토피넛 라떼' },
-{ id: 't7', name: '민트초코라떼', category: '음료/티', emoji: '🌿', popular: false, prices: { HOT: 4000, ICED: 4000 }, desc: '상쾌한 민트와 진한 초코의 만남' },
-{ id: 't8', name: '밀크티', category: '음료/티', emoji: '🫖', popular: false, prices: { HOT: 4000, ICED: 4000 }, desc: '향긋한 홍차와 부드러운 우유' },
-{ id: 't9', name: '미숫가루(우유)', category: '음료/티', emoji: '🥣', popular: false, prices: { ICED: 4500 }, desc: '고소하고 든든한 우유 미숫가루' },
-{ id: 't10', name: '미숫가루(물)', category: '음료/티', emoji: '🥣', popular: false, prices: { ICED: 3500 }, desc: '깔끔하게 즐기는 물 미숫가루' },
-{ id: 't11', name: '식혜', category: '음료/티', emoji: '🌾', popular: false, prices: { ICED: 3200 }, desc: '점심 식후 입가심에 딱 좋은 전통 식혜' },
-{ id: 't12', name: '피치우롱스위티', category: '음료/티', emoji: '🍑', popular: false, prices: { HOT: 3500, ICED: 3500 }, desc: '복숭아 향과 깔끔한 우롱차의 조화' },
-{ id: 't13', name: '레몬얼그레이티', category: '음료/티', emoji: '🍋', popular: false, prices: { HOT: 4000, ICED: 4000 }, desc: '상큼한 레몬과 향긋한 얼그레이' },
-{ id: 't14', name: '페퍼민트티', category: '음료/티', emoji: '🌿', popular: false, prices: { HOT: 3000, ICED: 3000 }, desc: '식후 입안을 개운하게 해주는 허브티' },
-{ id: 't15', name: '황금캐모마일티', category: '음료/티', emoji: '🌼', popular: false, prices: { HOT: 3000, ICED: 3000 }, desc: '은은한 꽃향기로 편안해지는 캐모마일티' },
-// 에이드/주스
-{ id: 'a1', name: '레모네이드', category: '에이드/주스', emoji: '🍋', popular: false, prices: { ICED: 4500 }, desc: '톡 쏘는 탄산과 상큼한 레몬' },
-{ id: 'a2', name: '자몽에이드', category: '에이드/주스', emoji: '🍊', popular: true, prices: { ICED: 4500 }, desc: '달콤 쌉싸름한 자몽 탄산 에이드' },
-{ id: 'a3', name: '청포도에이드', category: '에이드/주스', emoji: '🍇', popular: false, prices: { ICED: 4500 }, desc: '청량하고 달콤한 청포도 에이드' },
-{ id: 'a4', name: '유자에이드', category: '에이드/주스', emoji: '🍋', popular: false, prices: { ICED: 4500 }, desc: '향긋한 유자청과 탄산의 조화' },
-{ id: 'a5', name: '체리콕콕', category: '에이드/주스', emoji: '🍒', popular: false, prices: { ICED: 4000 }, desc: '상큼한 체리 시럽이 들어간 콜라' },
-{ id: 'a6', name: '완전딸기주스', category: '에이드/주스', emoji: '🍓', popular: true, prices: { ICED: 4800 }, desc: '딸기 본연의 상큼한 과일 주스' },
-{ id: 'a7', name: '완전망고주스', category: '에이드/주스', emoji: '🥭', popular: false, prices: { ICED: 4300 }, desc: '진하고 달콤한 망고 주스' },
-{ id: 'a8', name: '완전블루베리주스', category: '에이드/주스', emoji: '🫐', popular: false, prices: { ICED: 5300 }, desc: '진한 블루베리 과일 주스' },
-// 빽스치노/블렌디드
-{ id: 's1', name: '원조빽스치노(베이직)', category: '빽스치노/블렌디드', emoji: '🍧', popular: true, prices: { ICED: 3800 }, desc: '원조커피를 시원한 슬러시 타입으로' },
-{ id: 's2', name: '딸기바나나빽스치노', category: '빽스치노/블렌디드', emoji: '🍓', popular: false, prices: { ICED: 4500 }, desc: '딸기와 바나나의 실패 없는 조합' },
-{ id: 's3', name: '초코바나나빽스치노', category: '빽스치노/블렌디드', emoji: '🍌', popular: false, prices: { ICED: 4500 }, desc: '달콤한 초코와 바나나 블렌디드' },
-{ id: 's4', name: '말차빽스치노', category: '빽스치노/블렌디드', emoji: '🍵', popular: false, prices: { ICED: 4500 }, desc: '진한 말차 맛의 시원한 빽스치노' },
-{ id: 's5', name: '피스타치오빽스치노', category: '빽스치노/블렌디드', emoji: '💚', popular: false, prices: { ICED: 5000 }, desc: '고소한 피스타치오 블렌디드' },
-{ id: 's6', name: '플레인요거트스무디', category: '빽스치노/블렌디드', emoji: '🥛', popular: true, prices: { ICED: 4000 }, desc: '새콤달콤 깔끔한 요거트 스무디' },
-{ id: 's7', name: '딸기요거트스무디', category: '빽스치노/블렌디드', emoji: '🍓', popular: false, prices: { ICED: 4800 }, desc: '딸기와 요거트의 상큼한 조화' },
-{ id: 's8', name: '망고스무디', category: '빽스치노/블렌디드', emoji: '🥭', popular: false, prices: { ICED: 4300 }, desc: '달콤한 열대과일 망고 스무디' },
-{ id: 's9', name: '밀크쉐이크', category: '빽스치노/블렌디드', emoji: '🍦', popular: false, prices: { ICED: 4000 }, desc: '부드럽고 달콤한 우유 쉐이크' },
-{ id: 's10', name: '코코넛커피스무디', category: '빽스치노/블렌디드', emoji: '🥥', popular: false, prices: { ICED: 5500 }, desc: '달콤한 코코넛과 커피의 시원한 스무디' },
-// 디저트
-{ id: 'ds1', name: '고메버터소금빵', category: '디저트', emoji: '🥐', popular: true, prices: { FOOD: 3500 }, desc: '겉바속촉 고소한 버터 풍미의 소금빵' },
-{ id: 'ds2', name: '잼있는 사라다빵', category: '디저트', emoji: '🥪', popular: true, prices: { FOOD: 4800 }, desc: '추억의 감자 사라다가 듬뿍 들어간 빵' },
-{ id: 'ds3', name: '소세지빵', category: '디저트', emoji: '🌭', popular: false, prices: { FOOD: 4200 }, desc: '든든한 간식으로 좋은 소세지빵' },
-{ id: 'ds4', name: '빽그램핫도그', category: '디저트', emoji: '🌭', popular: false, prices: { FOOD: 5000 }, desc: '큼직한 소세지가 들어간 핫도그' },
-{ id: 'ds5', name: '쫀득 감자빵', category: '디저트', emoji: '🥔', popular: false, prices: { FOOD: 3700 }, desc: '포슬포슬하고 쫀득한 감자빵' },
-{ id: 'ds6', name: '쫀득 고구마빵', category: '디저트', emoji: '🍠', popular: false, prices: { FOOD: 3700 }, desc: '달콤하고 쫀득한 고구마빵' },
-{ id: 'ds7', name: '붕어빵 한마리(팥)', category: '디저트', emoji: '🐟', popular: false, prices: { FOOD: 2200 }, desc: '바삭하고 달콤한 팥 붕어빵' },
-{ id: 'ds8', name: '붕어빵 한마리(슈크림)', category: '디저트', emoji: '🐟', popular: false, prices: { FOOD: 2200 }, desc: '부드러운 슈크림이 가득한 붕어빵' },
-{ id: 'ds9', name: '크리미슈', category: '디저트', emoji: '🧁', popular: false, prices: { FOOD: 3000 }, desc: '커스타드 크림이 꽉 찬 슈' },
-{ id: 'ds10', name: '청키 초코칩 쿠키', category: '디저트', emoji: '🍪', popular: false, prices: { FOOD: 2700 }, desc: '커다란 초코칩이 콕콕 박힌 쿠키' }
+"use strict";
+/* ============ 데이터 ============ */
+var MENUS = [
+  {id:"americano", name:"아메리카노", cat:"coffee", hot:1700, ice:2000, badge:"BEST"},
+  {id:"paik-americano", name:"빽사이즈 아메리카노", cat:"coffee", ice:3300},
+  {id:"original", name:"원조커피", cat:"coffee", hot:2500, ice:2500, badge:"BEST"},
+  {id:"paik-original", name:"빽사이즈 원조커피", cat:"coffee", ice:3500},
+  {id:"latte", name:"카페라떼", cat:"coffee", hot:3200, ice:3200},
+  {id:"vanilla", name:"바닐라라떼", cat:"coffee", hot:3700, ice:3700},
+  {id:"hazelnut", name:"헤이즐넛라떼", cat:"coffee", hot:3700, ice:3700},
+  {id:"condensed", name:"달달연유라떼", cat:"coffee", hot:3700, ice:3700},
+  {id:"mocha", name:"카페모카", cat:"coffee", hot:3900, ice:3900},
+  {id:"caramel", name:"캐러멜마키아토", cat:"coffee", hot:3700, ice:3700},
+  {id:"ashotchu", name:"아샷추", cat:"non", ice:3400},
+  {id:"icetea", name:"아이스티", cat:"non", ice:3000},
+  {id:"grape-ade", name:"청포도에이드", cat:"non", ice:3500},
+  {id:"lemon-ade", name:"레몬에이드", cat:"non", ice:3500},
+  {id:"matcha", name:"녹차라떼", cat:"non", hot:3500, ice:3500},
+  {id:"choco", name:"초코라떼", cat:"non", hot:3500, ice:3500},
+  {id:"strawberry", name:"딸기라떼", cat:"non", ice:3700},
+  {id:"misut", name:"미숫가루", cat:"non", ice:3500},
+  {id:"paiksccino", name:"빽스치노 베이직", cat:"non", ice:4800},
+  {id:"crush", name:"아이스크러시", cat:"non", ice:2500}
 ];
-const CATEGORIES = ['전체', '커피', '디카페인', '대용량', '신메뉴/시즌', '음료/티', '에이드/주스', '빽스치노/블렌디드', '디저트'];
-const DEFAULT_MEMBERS = ['팀장님', '민수', '지현', '서연', '현우'];
-const STORAGE_KEY = 'paikdabang_team_order_v1';
-const SYNC_STORAGE_KEY = 'paikdabang_sync_config_v1';
-let state = {
-members: [...DEFAULT_MEMBERS],
-activeMember: DEFAULT_MEMBERS[0],
-// orders: { memberName: [ { itemId, name, temp, price, option, emoji } ] }
-orders: {},
-updatedAt: 0,
-category: '전체',
-search: '',
-quickFilter: null, // 'popular' | 'iced' | 'hot' | 'under3500' | 'decaf' | null
-summaryTab: 'grouped', // 'grouped' | 'byMember'
-roulettePool: 'all',
-roulettePicked: null,
-roomId: 'paik-lunch-1',
-firebaseUrl: '',
-syncError: ''
+var CATS = [{id:"all",label:"전체"},{id:"coffee",label:"커피"},{id:"non",label:"논커피·티"}];
+var OPTIONS = [
+  {id:"mild", label:"연하게", price:0},
+  {id:"strong", label:"진하게", price:0},
+  {id:"lessice", label:"얼음 적게", price:0, iceOnly:true},
+  {id:"moreice", label:"얼음 많이", price:0, iceOnly:true},
+  {id:"lesssweet", label:"덜 달게", price:0},
+  {id:"shot", label:"샷 추가", price:600},
+  {id:"syrup", label:"시럽 추가", price:500}
+];
+
+/* ============ 상태 ============ */
+function randCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", s="", i;
+  if(window.crypto && crypto.getRandomValues){
+    var buf=new Uint32Array(12);
+    crypto.getRandomValues(buf);
+    for(i=0;i<12;i++) s+=chars[buf[i]%chars.length];
+  }else{
+    for(i=0;i<12;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  }
+  return s;
+}
+function randId(){ return "u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+function roomFromUrl(){
+  var m=(location.hash||"").match(/(?:room=)?([A-Za-z0-9]{4,16})/);
+  if(m) return m[1].toUpperCase();
+  try{
+    var q=new URLSearchParams(location.search).get("room");
+    if(q && /^[A-Za-z0-9]{4,16}$/.test(q)) return q.toUpperCase();
+  }catch(e){}
+  return null;
+}
+var room = roomFromUrl() || randCode();
+var myId = randId();
+var myName = "";
+var myItems = [];          // {id,menu,temp,qty,base,opts:[{label,price}],memo}
+var myV = Date.now();      // 내 상태 버전
+var others = {};           // id -> {id,name,items,v,lastSeen}
+var tombstones = {};       // id -> knownV (삭제된 주문의 마지막 버전)
+var activeCat = "all";
+
+function setHash(){
+  try{ history.replaceState(null,"","#"+room); }catch(e){}
+}
+setHash();
+
+/* ============ 유틸 ============ */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function won(n){ return Math.round(n).toLocaleString("ko-KR")+"원"; }
+function unitPrice(it){
+  var p=it.base;
+  it.opts.forEach(function(o){ p+=o.price||0; });
+  return p;
+}
+function itemTotal(it){ return unitPrice(it)*it.qty; }
+function tempLabel(t){ return t==="ice"?"ICE":"HOT"; }
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2400);
+}
+function copyText(text, okMsg){
+  function fallback(){
+    openCopyModal(text);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  }else fallback();
+}
+
+/* ============ MQTT (공개 브로커, 가입 불필요) ============ */
+var BROKERS=[
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://test.mosquitto.org:8081/mqtt"
+];
+var ws=null, mqttReady=false, attempts=0, reconnectTimer=null, pingTimer=null, heartbeatTimer=null;
+var rxBuf=new Uint8Array(0);
+var enc=new TextEncoder(), dec=new TextDecoder();
+
+function topic(kind){ return "paik-team/v1/"+room+"/"+kind; }
+function encLen(n){ var b=[]; do{ var d=n%128; n=Math.floor(n/128); if(n>0)d|=0x80; b.push(d);}while(n>0); return b; }
+function encStr(s){ var u=enc.encode(s); var a=[u.length>>8,u.length&255]; for(var i=0;i<u.length;i++)a.push(u[i]); return a; }
+function packet(type,body){ return new Uint8Array([type].concat(encLen(body.length),body)); }
+function wsSend(bytes){ if(ws && ws.readyState===1) ws.send(bytes); }
+function mqttPublish(t,payloadObj,retain){
+  if(!mqttReady) return;
+  var body=encStr(t).concat(Array.from(enc.encode(JSON.stringify(payloadObj))));
+  wsSend(packet(retain?0x31:0x30,body));
+}
+function setStatus(state,text){
+  var dot=$("connDot");
+  dot.className="dot "+(state==="on"?"on":state==="wait"?"wait":"off");
+  $("connText").textContent=text;
+  $("reconnectBtn").hidden = state!=="off";
+}
+function connect(){
+  clearTimeout(reconnectTimer);
+  var url = attempts<3 ? BROKERS[0] : BROKERS[(attempts-3)%BROKERS.length];
+  setStatus("wait", attempts===0 ? "연결 중…" : "다시 연결 중…");
+  try{ ws=new WebSocket(url,"mqtt"); }catch(e){ scheduleReconnect(); return; }
+  ws.binaryType="arraybuffer";
+  var opened=false;
+  var openTimeout=setTimeout(function(){ if(!opened && ws){ try{ws.close();}catch(e){} } },9000);
+  ws.onopen=function(){
+    opened=true; clearTimeout(openTimeout);
+    var body=encStr("MQTT").concat([4,0x02,0,60],encStr("paik-"+myId));
+    wsSend(packet(0x10,body));
+  };
+  ws.onmessage=function(ev){
+    var chunk=new Uint8Array(ev.data);
+    var merged=new Uint8Array(rxBuf.length+chunk.length);
+    merged.set(rxBuf); merged.set(chunk,rxBuf.length);
+    rxBuf=merged;
+    parsePackets();
+  };
+  ws.onclose=function(){
+    clearTimeout(openTimeout);
+    var wasReady=mqttReady;
+    mqttReady=false; stopTimers();
+    if(wasReady) setStatus("off","연결 끊김 · 내 주문은 이 폰에 있어요");
+    scheduleReconnect();
+  };
+  ws.onerror=function(){ try{ws.close();}catch(e){} };
+}
+function scheduleReconnect(){
+  attempts++;
+  var delay=Math.min(2000*Math.pow(1.6,attempts-1),20000);
+  if(attempts>6) setStatus("off","오프라인 · 주문과 요약 복사는 돼요");
+  clearTimeout(reconnectTimer);
+  reconnectTimer=setTimeout(connect,delay);
+}
+function stopTimers(){ clearInterval(pingTimer); clearInterval(heartbeatTimer); }
+function parsePackets(){
+  while(rxBuf.length>=2){
+    var i=1,mult=1,len=0,ok=false;
+    while(i<rxBuf.length && i<6){
+      var b=rxBuf[i++];
+      len+=(b&127)*mult; mult*=128;
+      if(!(b&128)){ ok=true; break; }
+    }
+    if(!ok) return;
+    if(rxBuf.length < i+len) return;
+    var type=rxBuf[0]>>4, flags=rxBuf[0]&15;
+    var body=rxBuf.slice(i,i+len);
+    rxBuf=rxBuf.slice(i+len);
+    handlePacket(type,flags,body);
+  }
+}
+function handlePacket(type,flags,body){
+  if(type===2){ // CONNACK
+    if(body[1]!==0){ try{ws.close();}catch(e){} return; }
+    mqttReady=true; attempts=0;
+    setStatus("on","실시간 연결됨");
+    ["state","hello","snap","ctrl"].forEach(function(kind,idx){
+      var b=[0,idx+1].concat(encStr(topic(kind)),[0]);
+      wsSend(packet(0x82,b));
+    });
+    mqttPublish(topic("hello"),{id:myId,ts:Date.now()},false);
+    publishState(true);
+    stopTimers();
+    pingTimer=setInterval(function(){ wsSend(new Uint8Array([0xC0,0])); },30000);
+    heartbeatTimer=setInterval(function(){ publishState(false); },20000);
+    renderTeam();
+  }else if(type===3){ // PUBLISH
+    var tl=(body[0]<<8)|body[1];
+    var t=dec.decode(body.slice(2,2+tl));
+    var payload=dec.decode(body.slice(2+tl));
+    if(!payload) return;
+    var data;
+    try{ data=JSON.parse(payload); }catch(e){ return; }
+    var kind=t.split("/").pop();
+    if(kind==="state") onState(data);
+    else if(kind==="hello") onHello(data);
+    else if(kind==="snap") onSnap(data);
+    else if(kind==="ctrl") onCtrl(data);
+  }
+}
+
+/* ============ 동기화 로직 ============ */
+function myState(){ return {id:myId,name:myName,items:myItems,v:myV}; }
+function publishState(withSnap){
+  if(!mqttReady) return;
+  mqttPublish(topic("state"),myState(),false);
+  if(withSnap) publishSnap();
+}
+var snapTimer=null;
+function publishSnapSoon(){
+  clearTimeout(snapTimer);
+  snapTimer=setTimeout(publishSnap,700);
+}
+function publishSnap(){
+  if(!mqttReady) return;
+  var parts=[myState()];
+  Object.keys(others).forEach(function(id){
+    var o=others[id];
+    parts.push({id:o.id,name:o.name,items:o.items,v:o.v});
+  });
+  var tombs=Object.keys(tombstones).map(function(id){ return {id:id,knownV:tombstones[id]}; });
+  mqttPublish(topic("snap"),{from:myId,participants:parts,tombstones:tombs},false);
+}
+function bumpAndPublish(){
+  myV=Date.now();
+  publishState(false);
+  publishSnapSoon();
+  renderTeam();
+}
+function sanitizeItems(raw){
+  if(!Array.isArray(raw)) return [];
+  return raw.slice(0,30).map(function(it){
+    if(!it || typeof it!=="object") return null;
+    var opts=Array.isArray(it.opts)?it.opts.slice(0,8).map(function(o){
+      return {label:String(o&&o.label||"").slice(0,20),
+              price:Math.max(0,Math.min(100000,Number(o&&o.price)||0))};
+    }).filter(function(o){return o.label;}):[];
+    return {
+      id:String(it.id||randId()).slice(0,40),
+      menu:String(it.menu||"메뉴").slice(0,40),
+      temp:it.temp==="hot"?"hot":"ice",
+      qty:Math.max(1,Math.min(20,parseInt(it.qty,10)||1)),
+      base:Math.max(0,Math.min(100000,Number(it.base)||0)),
+      opts:opts,
+      memo:String(it.memo||"").slice(0,60)
+    };
+  }).filter(Boolean);
+}
+function acceptParticipant(p,seenNow){
+  if(!p || typeof p.id!=="string" || p.id===myId) return false;
+  var id=p.id.slice(0,64), v=Number(p.v)||0;
+  if(tombstones[id]!=null && v<=tombstones[id]) return false;
+  var prev=others[id];
+  if(prev && v<prev.v) return false;
+  others[id]={
+    id:id,
+    name:String(p.name||"이름 없음").slice(0,20),
+    items:sanitizeItems(p.items),
+    v:v,
+    lastSeen:seenNow?Date.now():(prev?prev.lastSeen:0)
+  };
+  return true;
+}
+function onState(data){
+  if(!data || data.id===myId) return;
+  if(acceptParticipant(data,true)) renderTeam();
+}
+var helloTimer=null;
+function onHello(data){
+  if(!data || data.id===myId) return;
+  clearTimeout(helloTimer);
+  helloTimer=setTimeout(function(){ publishState(true); },250+Math.random()*600);
+}
+function onSnap(data){
+  if(!data || data.from===myId) return;
+  var changed=false;
+  (Array.isArray(data.tombstones)?data.tombstones:[]).slice(0,40).forEach(function(tb){
+    if(!tb || typeof tb.id!=="string") return;
+    var knownV=Number(tb.knownV)||0;
+    if(tombstones[tb.id]==null || knownV>tombstones[tb.id]){
+      tombstones[tb.id]=knownV;
+      if(others[tb.id] && others[tb.id].v<=knownV){ delete others[tb.id]; changed=true; }
+      if(tb.id===myId && myV<=knownV && myItems.length){
+        myItems=[]; myV=Date.now(); publishState(false);
+        toast("내 주문이 삭제됐어요");
+        changed=true;
+      }
+    }
+  });
+  (Array.isArray(data.participants)?data.participants:[]).slice(0,40).forEach(function(p){
+    if(acceptParticipant(p,p && p.id===data.from)) changed=true;
+  });
+  if(changed) renderTeam();
+}
+function onCtrl(data){
+  if(!data || data.type!=="remove" || typeof data.target!=="string") return;
+  var knownV=Number(data.knownV)||0;
+  if(tombstones[data.target]==null || knownV>tombstones[data.target])
+    tombstones[data.target]=knownV;
+  if(data.target===myId){
+    if(myItems.length){
+      myItems=[]; myV=Date.now(); publishState(false); publishSnapSoon();
+      toast("내 주문이 삭제됐어요");
+    }
+  }else if(others[data.target] && others[data.target].v<=knownV){
+    delete others[data.target];
+  }
+  renderTeam();
+}
+function removeParticipant(id,knownV){
+  tombstones[id]=Math.max(tombstones[id]||0,knownV||0);
+  if(id!==myId) delete others[id];
+  mqttPublish(topic("ctrl"),{type:"remove",target:id,knownV:tombstones[id],by:myId},false);
+  publishSnapSoon();
+  renderTeam();
+}
+
+/* ============ 렌더링 ============ */
+function allPeople(){
+  var people=[];
+  if(myName || myItems.length)
+    people.push({id:myId,name:myName||"나",items:myItems,me:true,lastSeen:Date.now()});
+  Object.keys(others).forEach(function(id){
+    var o=others[id];
+    if(o.items.length || o.name) people.push(o);
+  });
+  people.sort(function(a,b){
+    if(a.me) return -1; if(b.me) return 1;
+    return String(a.name).localeCompare(String(b.name),"ko");
+  });
+  return people;
+}
+function renderMenu(){
+  $("catTabs").innerHTML=CATS.map(function(c){
+    return '<button type="button" class="tab" data-cat="'+c.id+'" aria-pressed="'+(activeCat===c.id)+'">'+c.label+"</button>";
+  }).join("");
+  var list=MENUS.filter(function(m){ return activeCat==="all"||m.cat===activeCat; });
+  var html=list.map(function(m){
+    var pr;
+    if(m.hot!=null && m.ice!=null && m.hot!==m.ice)
+      pr="HOT <b>"+won(m.hot)+"</b><br>ICE <b>"+won(m.ice)+"</b>";
+    else if(m.hot!=null && m.ice!=null)
+      pr="HOT·ICE <b>"+won(m.ice)+"</b>";
+    else if(m.ice!=null) pr="ICE <b>"+won(m.ice)+"</b>";
+    else pr="HOT <b>"+won(m.hot)+"</b>";
+    return '<button type="button" class="menu-item" data-menu="'+m.id+'">'
+      +(m.badge?'<span class="badge">'+m.badge+"</span>":"")
+      +'<span class="nm">'+esc(m.name)+'</span><span class="pr">'+pr+"</span></button>";
+  }).join("");
+  html+='<button type="button" class="menu-item custom" data-menu="__custom">+ 직접 입력</button>';
+  $("menuGrid").innerHTML=html;
+}
+function renderTeam(){
+  $("roomCode").textContent=room;
+  var people=allPeople();
+  var withItems=people.filter(function(p){return p.items.length;});
+  $("teamHint").textContent = withItems.length
+    ? withItems.length+"명 주문 중"+(mqttReady?" · 실시간":"")
+    : "";
+  if(!people.length){
+    $("teamList").innerHTML='<div class="card empty"><b>아직 주문이 없어요.</b><br>이름을 적고 메뉴를 골라보세요. 초대 문구를 카톡으로 보내면 팀원 주문도 여기에 나타나요.</div>';
+  }else{
+    $("teamList").innerHTML=people.map(function(p){
+      var total=p.items.reduce(function(s,it){return s+itemTotal(it);},0);
+      var online=p.me || (p.lastSeen && Date.now()-p.lastSeen<45000);
+      var itemsHtml=p.items.length
+        ? '<ul class="items">'+p.items.map(function(it){
+            var optTxt=it.opts.map(function(o){return o.label;}).join(" · ");
+            return '<li class="item"><div class="main">'
+              +'<span class="temp '+it.temp+'">'+tempLabel(it.temp)+'</span>'
+              +'<span class="t">'+esc(it.menu)+"</span>"
+              +(it.qty>1?' <span class="opts">× '+it.qty+"</span>":"")
+              +(optTxt?'<div class="opts">'+esc(optTxt)+"</div>":"")
+              +(it.memo?'<div class="memo">'+esc(it.memo)+"</div>":"")
+              +'</div><span class="amt">'+won(itemTotal(it))+"</span>"
+              +(p.me?'<span class="acts">'
+                +'<button type="button" class="icon-btn" data-edit="'+it.id+'" aria-label="주문 수정">수정</button>'
+                +'<button type="button" class="icon-btn" data-del-item="'+it.id+'" aria-label="주문 삭제">삭제</button>'
+                +"</span>":"")
+              +"</li>";
+          }).join("")+"</ul>"
+        : '<p class="opts" style="color:var(--sub);font-weight:600;margin:8px 0 0">아직 고르는 중…</p>';
+      return '<div class="card person'+(p.me?" me":"")+'">'
+        +'<div class="person-head"><span class="who">'+esc(p.name)+"</span>"
+        +(p.me?'<span class="me-tag">나</span>'
+              :'<span class="presence"><span class="dot '+(online?"on":"off")+'"></span>'+(online?"접속 중":"자리 비움")+"</span>")
+        +'<span class="spacer"></span>'
+        +(total?'<span class="person-total">'+won(total)+"</span>":"")
+        +(p.items.length?'<button type="button" class="icon-btn" data-del-person="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 주문 삭제">전체 삭제</button>':"")
+        +"</div>"+itemsHtml+"</div>";
+    }).join("");
+  }
+  renderSummary(people);
+}
+function groupedSummary(people){
+  var map={}, order=[];
+  people.forEach(function(p){
+    p.items.forEach(function(it){
+      var optTxt=it.opts.map(function(o){return o.label;}).join(" · ");
+      var key=tempLabel(it.temp)+" "+it.menu+(optTxt?" ("+optTxt+")":"");
+      if(!map[key]){ map[key]={label:key,qty:0,amt:0}; order.push(key); }
+      map[key].qty+=it.qty;
+      map[key].amt+=itemTotal(it);
+    });
+  });
+  return order.map(function(k){return map[k];});
+}
+function renderSummary(people){
+  var groups=groupedSummary(people);
+  var cups=0,total=0;
+  people.forEach(function(p){ p.items.forEach(function(it){ cups+=it.qty; total+=itemTotal(it); }); });
+  $("summaryLines").innerHTML=groups.length
+    ? groups.map(function(g){
+        return "<li><span>"+esc(g.label)+'</span><span class="q">× '+g.qty+" · "+won(g.amt)+"</span></li>";
+      }).join("")
+    : '<li><span style="color:var(--sub)">아직 주문이 없어요</span><span class="q"></span></li>';
+  $("grandLabel").textContent="총 "+cups+"잔";
+  $("grandAmt").textContent=won(total);
+  $("barCount").textContent="총 "+cups+"잔";
+  $("barTotal").textContent=won(total);
+}
+function summaryText(){
+  var people=allPeople().filter(function(p){return p.items.length;});
+  if(!people.length) return "";
+  var groups=groupedSummary(people);
+  var cups=0,total=0;
+  people.forEach(function(p){ p.items.forEach(function(it){ cups+=it.qty; total+=itemTotal(it); }); });
+  var lines=["[빽다방 팀 주문] 방 코드 "+room,"","— 메뉴별 —"];
+  groups.forEach(function(g){ lines.push(g.label+" × "+g.qty); });
+  lines.push("","— 사람별 —");
+  people.forEach(function(p){
+    var parts=p.items.map(function(it){
+      var optTxt=it.opts.map(function(o){return o.label;}).join(", ");
+      return tempLabel(it.temp)+" "+it.menu+(optTxt?" ("+optTxt+")":"")+(it.qty>1?" × "+it.qty:"")
+        +(it.memo?" ["+it.memo+"]":"");
+    });
+    var sub=p.items.reduce(function(s,it){return s+itemTotal(it);},0);
+    lines.push(p.name+": "+parts.join(" / ")+" — "+won(sub));
+  });
+  lines.push("","총 "+cups+"잔 · "+won(total));
+  return lines.join("\n");
+}
+
+/* ============ 메뉴 시트 ============ */
+var sheetState=null;
+function openSheet(menu,editItem){
+  sheetState={
+    menu:menu,               // null이면 직접 입력
+    editId:editItem?editItem.id:null,
+    temp:editItem?editItem.temp:(menu&&menu.ice!=null?"ice":"hot"),
+    qty:editItem?editItem.qty:1,
+    base:editItem?editItem.base:0,
+    opts:{},                 // optionId -> true
+    customName:editItem&&!menu?editItem.menu:"",
+    memo:editItem?editItem.memo:""
+  };
+  if(editItem){
+    editItem.opts.forEach(function(o){
+      var found=OPTIONS.filter(function(x){return x.label===o.label;})[0];
+      if(found) sheetState.opts[found.id]=true;
+    });
+  }
+  if(!editItem && menu) sheetState.base=menu[sheetState.temp];
+  drawSheet();
+  $("overlay").classList.add("open");
+}
+function closeSheet(){ $("overlay").classList.remove("open"); sheetState=null; }
+function sheetUnit(){
+  var p=Number(sheetState.base)||0;
+  OPTIONS.forEach(function(o){ if(sheetState.opts[o.id]) p+=o.price; });
+  return p;
+}
+function drawSheet(){
+  var s=sheetState, m=s.menu;
+  var title=m?m.name:(s.editId?"주문 수정":"직접 입력");
+  var hotDis=m&&m.hot==null, iceDis=m&&m.ice==null;
+  var chips=OPTIONS.filter(function(o){ return !(o.iceOnly&&s.temp==="hot"); }).map(function(o){
+    return '<button type="button" class="chip" data-opt="'+o.id+'" aria-pressed="'+!!s.opts[o.id]+'">'
+      +o.label+(o.price?' <span class="plus">+'+o.price.toLocaleString("ko-KR")+"</span>":"")+"</button>";
+  }).join("");
+  $("sheet").innerHTML=
+    '<h3 id="sheetTitle">'+esc(title)+"</h3>"
+    +'<p class="sub">온도·옵션을 고르고 담으면 팀원 화면에 바로 보여요.</p>'
+    +(m?"":'<div class="field"><label for="customName">메뉴 이름</label>'
+        +'<input id="customName" type="text" maxlength="30" placeholder="예: 수박주스" value="'+esc(s.customName)+'" /></div>')
+    +'<div class="group"><div class="glabel">온도</div><div class="seg" role="group" aria-label="온도">'
+    +'<button type="button" data-temp="hot" aria-pressed="'+(s.temp==="hot")+'"'+(hotDis?" disabled":"")+">HOT</button>"
+    +'<button type="button" data-temp="ice" aria-pressed="'+(s.temp==="ice")+'"'+(iceDis?" disabled":"")+">ICE</button>"
+    +"</div></div>"
+    +'<div class="group"><div class="glabel">옵션</div><div class="chips">'+chips+"</div></div>"
+    +'<div class="group two-col">'
+    +'<div><div class="glabel">수량</div><div class="qty-row">'
+    +'<button type="button" class="qty-btn" data-qty="-1" aria-label="수량 줄이기">−</button>'
+    +'<span class="qty-val">'+s.qty+"</span>"
+    +'<button type="button" class="qty-btn" data-qty="1" aria-label="수량 늘리기">+</button>'
+    +"</div></div>"
+    +'<div class="field"><label for="priceInput">가격 (원, 수정 가능)</label>'
+    +'<input id="priceInput" type="number" inputmode="numeric" min="0" max="100000" step="100" value="'+s.base+'" /></div>'
+    +"</div>"
+    +'<div class="group field"><label for="memoInput">메모 (선택)</label>'
+    +'<input id="memoInput" type="text" maxlength="40" placeholder="예: 텀블러에 담아주세요" value="'+esc(s.memo)+'" /></div>'
+    +'<div class="sheet-actions">'
+    +(s.editId?'<button type="button" class="btn del" id="sheetDel">삭제</button>':"")
+    +'<button type="button" class="btn" id="sheetCancel">취소</button>'
+    +'<button type="button" class="btn primary" id="sheetAdd">'
+    +(s.editId?"수정 완료":"담기")+" · "+won(sheetUnit()*s.qty)+"</button>"
+    +"</div>";
+  // 이벤트
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-temp]"),function(b){
+    b.onclick=function(){
+      s.temp=b.getAttribute("data-temp");
+      if(m && !s.editId) s.base=m[s.temp];
+      if(s.temp==="hot"){ delete s.opts.lessice; delete s.opts.moreice; }
+      syncSheetInputs(); drawSheet();
+    };
+  });
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-opt]"),function(b){
+    b.onclick=function(){
+      var id=b.getAttribute("data-opt");
+      // 얼음 적게/많이, 연하게/진하게는 서로 배타
+      var pairs={lessice:"moreice",moreice:"lessice",mild:"strong",strong:"mild"};
+      if(!s.opts[id] && pairs[id]) delete s.opts[pairs[id]];
+      s.opts[id]=!s.opts[id];
+      syncSheetInputs(); drawSheet();
+    };
+  });
+  Array.prototype.forEach.call($("sheet").querySelectorAll("[data-qty]"),function(b){
+    b.onclick=function(){
+      s.qty=Math.max(1,Math.min(20,s.qty+Number(b.getAttribute("data-qty"))));
+      syncSheetInputs(); drawSheet();
+    };
+  });
+  $("priceInput").oninput=function(){
+    s.base=Math.max(0,Math.min(100000,Number(this.value)||0));
+    $("sheetAdd").textContent=(s.editId?"수정 완료":"담기")+" · "+won(sheetUnit()*s.qty);
+  };
+  $("sheetCancel").onclick=closeSheet;
+  if($("sheetDel")) $("sheetDel").onclick=function(){
+    myItems=myItems.filter(function(it){return it.id!==s.editId;});
+    closeSheet(); bumpAndPublish(); toast("삭제했어요");
+  };
+  $("sheetAdd").onclick=confirmSheet;
+}
+function syncSheetInputs(){
+  var s=sheetState; if(!s) return;
+  var cn=$("customName"); if(cn) s.customName=cn.value;
+  var mm=$("memoInput"); if(mm) s.memo=mm.value;
+  var pi=$("priceInput"); if(pi) s.base=Math.max(0,Math.min(100000,Number(pi.value)||0));
+}
+function confirmSheet(){
+  syncSheetInputs();
+  var s=sheetState;
+  var name=s.menu?s.menu.name:s.customName.trim();
+  if(!name){ toast("메뉴 이름을 적어주세요"); var cn=$("customName"); if(cn)cn.focus(); return; }
+  var opts=OPTIONS.filter(function(o){return s.opts[o.id];})
+    .map(function(o){return {label:o.label,price:o.price};});
+  var item={id:s.editId||randId(),menu:name,temp:s.temp,qty:s.qty,base:s.base,opts:opts,memo:s.memo.trim()};
+  if(s.editId){
+    myItems=myItems.map(function(it){return it.id===s.editId?item:it;});
+    toast("수정했어요");
+  }else{
+    myItems.push(item);
+    toast(name+" 담았어요");
+  }
+  closeSheet();
+  bumpAndPublish();
+}
+function openCopyModal(text){
+  sheetState=null;
+  $("sheet").innerHTML='<h3 id="sheetTitle">복사하기</h3>'
+    +'<p class="sub">아래 내용을 길게 눌러 복사하세요.</p>'
+    +'<textarea class="copy-text" id="copyArea" readonly>'+esc(text)+"</textarea>"
+    +'<div class="sheet-actions"><button type="button" class="btn primary" id="copyClose">닫기</button></div>';
+  $("overlay").classList.add("open");
+  var area=$("copyArea"); area.focus(); area.select();
+  $("copyClose").onclick=closeSheet;
+}
+
+/* ============ 이벤트 ============ */
+$("catTabs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-cat]"); if(!b) return;
+  activeCat=b.getAttribute("data-cat"); renderMenu();
+});
+$("menuGrid").addEventListener("click",function(e){
+  var b=e.target.closest("[data-menu]"); if(!b) return;
+  if(!myName.trim()){
+    toast("먼저 이름을 적어주세요");
+    var inp=$("myName"); inp.classList.add("attention"); inp.focus();
+    inp.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  var id=b.getAttribute("data-menu");
+  if(id==="__custom"){ openSheet(null,null); return; }
+  var menu=MENUS.filter(function(m){return m.id===id;})[0];
+  if(menu) openSheet(menu,null);
+});
+var nameTimer=null;
+$("myName").addEventListener("input",function(){
+  myName=this.value.trim().slice(0,12);
+  this.classList.remove("attention");
+  renderTeam();
+  clearTimeout(nameTimer);
+  nameTimer=setTimeout(function(){ myV=Date.now(); publishState(false); publishSnapSoon(); },500);
+});
+$("teamList").addEventListener("click",function(e){
+  var edit=e.target.closest("[data-edit]");
+  if(edit){
+    var it=myItems.filter(function(x){return x.id===edit.getAttribute("data-edit");})[0];
+    if(it){
+      var menu=MENUS.filter(function(m){return m.name===it.menu;})[0]||null;
+      openSheet(menu,it);
+    }
+    return;
+  }
+  var delItem=e.target.closest("[data-del-item]");
+  if(delItem){
+    myItems=myItems.filter(function(x){return x.id!==delItem.getAttribute("data-del-item");});
+    bumpAndPublish(); toast("삭제했어요");
+    return;
+  }
+  var delPerson=e.target.closest("[data-del-person]");
+  if(delPerson){
+    if(!delPerson.dataset.armed){
+      delPerson.dataset.armed="1";
+      delPerson.textContent="정말 삭제?";
+      delPerson.classList.add("confirm");
+      setTimeout(function(){
+        if(delPerson.isConnected){ delete delPerson.dataset.armed; delPerson.textContent="전체 삭제"; delPerson.classList.remove("confirm"); }
+      },3000);
+      return;
+    }
+    var pid=delPerson.getAttribute("data-del-person");
+    if(pid===myId){
+      myItems=[]; bumpAndPublish();
+    }else{
+      removeParticipant(pid,others[pid]?others[pid].v:Date.now());
+    }
+    toast("주문을 삭제했어요");
+  }
+});
+$("overlay").addEventListener("click",function(e){
+  if(e.target===$("overlay")) closeSheet();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape" && $("overlay").classList.contains("open")) closeSheet();
+});
+function inviteText(){
+  return "[빽다방 팀 주문]\n"
+    +"공유받은 주문서 링크를 열고 방 코드 "+room+" 을(를) 입력해 주세요.\n"
+    +"링크 뒤에 #"+room+" 을 붙여 열면 코드 입력 없이 바로 입장돼요.\n"
+    +"닉네임 적고 메뉴 고르면 서로 실시간으로 보여요.";
+}
+$("inviteBtn").onclick=function(){ copyText(inviteText(),"초대 문구를 복사했어요. 카톡에 붙여넣으세요"); };
+$("copyCodeBtn").onclick=function(){ copyText(room,"방 코드를 복사했어요"); };
+function doCopySummary(){
+  var text=summaryText();
+  if(!text){ toast("아직 주문이 없어요"); return; }
+  copyText(text,"주문 요약을 복사했어요");
+}
+$("copySummaryBtn").onclick=doCopySummary;
+$("barCopyBtn").onclick=doCopySummary;
+$("clearMineBtn").onclick=function(){
+  if(!myItems.length){ toast("내 주문이 비어 있어요"); return; }
+  myItems=[]; bumpAndPublish(); toast("내 주문을 비웠어요");
 };
-let broadcastChannel = null;
-let pollTimer = null;
-// Load saved state safely
-function loadState() {
-try {
-const raw = localStorage.getItem(STORAGE_KEY);
-if (raw) {
-const parsed = JSON.parse(raw);
-if (Array.isArray(parsed.members) && parsed.members.length > 0) {
-state.members = parsed.members;
+function switchRoom(code,clearItems){
+  room=code; setHash();
+  others={}; tombstones={};
+  if(clearItems) myItems=[];
+  myV=Date.now();
+  attempts=0;
+  if(ws){ try{ws.onclose=null; ws.close();}catch(e){} }
+  mqttReady=false;
+  renderTeam();
+  connect();
 }
-if (parsed.orders && typeof parsed.orders === 'object') {
-state.orders = parsed.orders;
-}
-if (typeof parsed.updatedAt === 'number') {
-state.updatedAt = parsed.updatedAt;
-}
-if (state.members.length > 0 && !state.members.includes(state.activeMember)) {
-state.activeMember = state.members[0];
-}
-}
-const syncRaw = localStorage.getItem(SYNC_STORAGE_KEY);
-if (syncRaw) {
-const sp = JSON.parse(syncRaw);
-if (sp.roomId) state.roomId = sp.roomId;
-if (sp.firebaseUrl) state.firebaseUrl = sp.firebaseUrl;
-}
-} catch (e) {
-// Ignore storage errors in restricted environments
-}
-parseHashParams();
-}
-function parseHashParams() {
-try {
-const hash = window.location.hash.replace(/^#/, '');
-if (!hash) return;
-const params = new URLSearchParams(hash);
-const r = params.get('room');
-const db = params.get('db');
-if (r) state.roomId = r.trim().slice(0, 24);
-if (db && db.startsWith('https://')) state.firebaseUrl = db.trim().replace(//+$/, '');
-} catch (e) {
-// Ignore invalid hash
-}
-}
-function saveSyncConfig() {
-try {
-localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify({
-roomId: state.roomId,
-firebaseUrl: state.firebaseUrl
-}));
-} catch (e) {}
-}
-function saveState(skipRemotePush = false) {
-if (!skipRemotePush) {
-state.updatedAt = Date.now();
-}
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify({
-members: state.members,
-orders: state.orders,
-updatedAt: state.updatedAt
-}));
-} catch (e) {
-// Ignore storage errors
-}
-if (!skipRemotePush) {
-pushBroadcast();
-pushFirebaseRoom();
-}
-}
-function initBroadcastChannel() {
-try {
-if (broadcastChannel) broadcastChannel.close();
-if (typeof BroadcastChannel === 'undefined') return;
-broadcastChannel = new BroadcastChannel('paik_room_' + state.roomId);
-broadcastChannel.onmessage = (ev) => {
-const data = ev.data;
-if (!data || typeof data !== 'object') return;
-if (data.updatedAt && data.updatedAt > state.updatedAt) {
-applyRemoteSnapshot(data);
-}
+$("newRoomBtn").onclick=function(){
+  if(this.dataset.armed){
+    delete this.dataset.armed; this.textContent="새 주문방";
+    switchRoom(randCode(),true);
+    toast("새 주문방을 만들었어요. 초대 문구를 다시 보내세요");
+  }else{
+    this.dataset.armed="1"; this.textContent="새 방 만들까요?";
+    var btn=this;
+    setTimeout(function(){ delete btn.dataset.armed; btn.textContent="새 주문방"; },3000);
+  }
 };
-} catch (e) {}
-}
-function pushBroadcast() {
-try {
-if (broadcastChannel) {
-broadcastChannel.postMessage({
-members: state.members,
-orders: state.orders,
-updatedAt: state.updatedAt
-});
-}
-} catch (e) {}
-}
-function applyRemoteSnapshot(data) {
-if (Array.isArray(data.members) && data.members.length > 0) {
-state.members = data.members;
-if (!state.members.includes(state.activeMember)) {
-state.activeMember = state.members[0];
-}
-}
-state.orders = (data.orders && typeof data.orders === 'object') ? data.orders : {};
-state.updatedAt = data.updatedAt || Date.now();
-saveState(true);
-renderAll();
-updateSyncUI();
-}
-function getCleanFirebaseEndpoint() {
-if (!state.firebaseUrl || !state.firebaseUrl.startsWith('https://')) return '';
-const base = state.firebaseUrl.replace(//+$/, '');
-const safeRoom = encodeURIComponent(state.roomId || 'default');
-return ⁠${base}/rooms/${safeRoom}.json⁠;
-}
-async function pushFirebaseRoom() {
-const url = getCleanFirebaseEndpoint();
-if (!url) return;
-try {
-const res = await fetch(url, {
-method: 'PUT',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-members: state.members,
-orders: state.orders,
-updatedAt: state.updatedAt
-})
-});
-if (!res.ok) throw new Error('HTTP ' + res.status);
-state.syncError = '';
-updateSyncUI();
-} catch (err) {
-state.syncError = '동기화 실패: DB 주소 또는 권한 규칙을 확인하세요.';
-updateSyncUI();
-}
-}
-async function pullFirebaseRoom() {
-const url = getCleanFirebaseEndpoint();
-if (!url) return;
-try {
-const res = await fetch(url);
-if (!res.ok) throw new Error('HTTP ' + res.status);
-const data = await res.json();
-state.syncError = '';
-if (data && typeof data === 'object' && data.updatedAt && data.updatedAt > state.updatedAt) {
-applyRemoteSnapshot(data);
-} else if (data === null && Object.keys(state.orders).length > 0) {
-await pushFirebaseRoom();
-}
-updateSyncUI();
-} catch (err) {
-state.syncError = '연결 오류: DB 주소 또는 CORS/보안 규칙을 확인하세요.';
-updateSyncUI();
-}
-}
-function startSyncPolling() {
-clearInterval(pollTimer);
-initBroadcastChannel();
-const url = getCleanFirebaseEndpoint();
-if (url) {
-pullFirebaseRoom();
-pollTimer = setInterval(pullFirebaseRoom, 2500);
-}
-updateSyncUI();
-}
-function updateSyncUI() {
-const badge = document.getElementById('syncStatusBadge');
-const title = document.getElementById('syncModalStatusTitle');
-const desc = document.getElementById('syncModalStatusDesc');
-const errEl = document.getElementById('firebaseErrorText');
-const lastEl = document.getElementById('syncLastTime');
-const hasDb = Boolean(getCleanFirebaseEndpoint());
-if (hasDb && !state.syncError) {
-badge.textContent = ⁠🟢 실시간 (${state.roomId})⁠;
-badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-500/25 text-emerald-200 px-2 py-0.5 rounded-full';
-title.textContent = ⁠🟢 실시간 동기화 중 (방: ${state.roomId})⁠;
-desc.textContent = '팀원들이 링크를 열면 2.5초마다 주문 내역이 자동 동기화됩니다.';
-} else if (hasDb && state.syncError) {
-badge.textContent = '🔴 연결 확인 필요';
-badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-red-500/30 text-red-100 px-2 py-0.5 rounded-full';
-title.textContent = '🔴 Firebase 연결 오류';
-desc.textContent = state.syncError;
-} else {
-badge.textContent = ⁠🟡 로컬 모드 (${state.roomId})⁠;
-badge.className = 'inline-flex items-center gap-1 text-[11px] font-semibold bg-white/15 text-blue-100 px-2 py-0.5 rounded-full';
-title.textContent = ⁠🟡 로컬 모드 (방: ${state.roomId})⁠;
-desc.textContent = '같은 브라우저 탭 간에는 즉시 동기화되며, 여러 기기 공유 시 아래 Firebase 주소를 연결하세요.';
-}
-if (errEl) {
-if (state.syncError) {
-errEl.textContent = state.syncError;
-errEl.classList.remove('hidden');
-} else {
-errEl.classList.add('hidden');
-}
-}
-if (lastEl && state.updatedAt) {
-const d = new Date(state.updatedAt);
-lastEl.textContent = ⁠${String(d.getHours()).padStart(2, &#39;0&#39;)}:${String(d.getMinutes()).padStart(2, &#39;0&#39;)}:${String(d.getSeconds()).padStart(2, &#39;0&#39;)}⁠;
-}
-}
-function copyRoomShareLink() {
-const base = window.location.href.split('#')[0];
-const params = new URLSearchParams();
-params.set('room', state.roomId || 'paik-lunch-1');
-if (state.firebaseUrl && state.firebaseUrl.startsWith('https://')) {
-params.set('db', state.firebaseUrl);
-}
-const shareUrl = ⁠${base}#${params.toString()}⁠;
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(shareUrl).then(() => {
-showToast('동시 주문 방 링크가 복사되었습니다! 카톡방에 붙여넣으세요.');
-}).catch(() => fallbackCopy(shareUrl));
-} else {
-fallbackCopy(shareUrl);
-}
-}
-function formatWon(n) {
-return Number(n || 0).toLocaleString('ko-KR') + '원';
-}
-function showToast(msg) {
-const toast = document.getElementById('toast');
-const toastText = document.getElementById('toastText');
-toastText.textContent = msg;
-toast.classList.remove('opacity-0', 'translate-y-1');
-toast.classList.add('opacity-100', 'translate-y-0');
-clearTimeout(window.__toastTimer);
-window.__toastTimer = setTimeout(() => {
-toast.classList.remove('opacity-100', 'translate-y-0');
-toast.classList.add('opacity-0', 'translate-y-1');
-}, 2200);
-}
-function getOrderTotals() {
-let totalQty = 0;
-let totalPrice = 0;
-let orderedMembers = 0;
-state.members.forEach(m => {
-const list = state.orders[m] || [];
-if (list.length > 0) orderedMembers++;
-list.forEach(entry => {
-totalQty++;
-totalPrice += entry.price;
-});
-});
-const perPerson = orderedMembers > 0 ? Math.round(totalPrice / orderedMembers) : 0;
-return { totalQty, totalPrice, orderedMembers, perPerson };
-}
-function addOrderItem(member, item, temp, customOption) {
-if (!member) return;
-const basePrice = item.prices[temp];
-if (basePrice === undefined) return;
-const option = customOption !== undefined ? customOption : document.getElementById('optionSelect').value;
-const extraCost = (option && option.includes('+600원') && temp !== 'FOOD') ? 600 : 0;
-const finalPrice = basePrice + extraCost;
-if (!state.orders[member]) state.orders[member] = [];
-state.orders[member].push({
-uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-itemId: item.id,
-name: item.name,
-temp,
-price: finalPrice,
-option: temp === 'FOOD' ? '' : option,
-emoji: item.emoji
-});
-saveState();
-renderAll();
-const tempLabel = temp === 'FOOD' ? '' : ⁠(${temp})⁠;
-showToast(⁠${member}님: ${item.name}${tempLabel} 담기 완료!⁠);
-}
-function removeOrderEntry(member, uid) {
-if (!state.orders[member]) return;
-state.orders[member] = state.orders[member].filter(e => e.uid !== uid);
-if (state.orders[member].length === 0) delete state.orders[member];
-saveState();
-renderAll();
-}
-function clearMemberOrders(member) {
-delete state.orders[member];
-saveState();
-renderAll();
-}
-function resetAllOrders() {
-state.orders = {};
-saveState();
-renderAll();
-showToast('오늘의 주문서를 모두 비웠습니다.');
-}
-function fillPopularPresets() {
-const picks = [
-{ id: 'c1', temp: 'ICED', option: '' },
-{ id: 'c2', temp: 'ICED', option: '' },
-{ id: 'c4', temp: 'ICED', option: '' },
-{ id: 'c6', temp: 'ICED', option: '연하게' },
-{ id: 't1', temp: 'ICED', option: '얼음 적게' }
-];
-state.members.forEach((m, idx) => {
-const pick = picks[idx % picks.length];
-const item = MENU_DATA.find(x => x.id === pick.id);
-if (item) {
-state.orders[m] = [{
-uid: Date.now().toString(36) + idx,
-itemId: item.id,
-name: item.name,
-temp: pick.temp,
-price: item.prices[pick.temp],
-option: pick.option,
-emoji: item.emoji
-}];
-}
-});
-saveState();
-renderAll();
-showToast('팀원별 인기 메뉴로 채웠습니다!');
-}
-function getFilteredMenu() {
-const q = state.search.trim().toLowerCase();
-return MENU_DATA.filter(item => {
-if (state.category !== '전체' && item.category !== state.category) return false;
-if (q && !item.name.toLowerCase().includes(q) && !item.desc.toLowerCase().includes(q)) return false;
-if (state.quickFilter === 'popular' && !item.popular) return false;
-if (state.quickFilter === 'iced' && item.prices.ICED === undefined) return false;
-if (state.quickFilter === 'hot' && item.prices.HOT === undefined) return false;
-if (state.quickFilter === 'decaf' && item.category !== '디카페인') return false;
-if (state.quickFilter === 'under3500') {
-const minP = Math.min(...Object.values(item.prices));
-if (minP > 3500) return false;
-}
-return true;
-});
-}
-function renderMembers() {
-const container = document.getElementById('memberList');
-const { orderedMembers } = getOrderTotals();
-document.getElementById('memberProgressBadge').textContent = ⁠${orderedMembers}/${state.members.length}명 완료⁠;
-document.getElementById('activeMemberBannerName').textContent = state.activeMember || '팀원';
-document.getElementById('pickRouletteTarget').textContent = state.activeMember || '팀원';
-container.innerHTML = state.members.map(member => {
-const isActive = member === state.activeMember;
-const items = state.orders[member] || [];
-const hasOrder = items.length > 0;
-const summary = hasOrder
-? (items.length === 1 ? items[0].name : ⁠${items[0].name} 외 ${items.length - 1}⁠)
-: '미정';
-return ⁠&lt;button type=&quot;button&quot; data-member=&quot;${escapeHtml(member)}&quot; class=&quot;member-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl border text-left transition cursor-pointer ${ isActive ? &#39;bg-[#0B2A5B] text-white border-[#0B2A5B] shadow-sm&#39; : hasOrder ? &#39;bg-blue-50/70 text-[#0B2A5B] border-blue-200 hover:bg-blue-100/70&#39; : &#39;bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100&#39; }&quot;&gt; &lt;span class=&quot;w-2 h-2 rounded-full ${hasOrder ? (isActive ? &#39;bg-[#FFE600]&#39; : &#39;bg-emerald-500&#39;) : &#39;bg-gray-300&#39;}&quot;&gt;&lt;/span&gt; &lt;div&gt; &lt;div class=&quot;text-xs font-extrabold leading-none&quot;&gt;${escapeHtml(member)}&lt;/div&gt; &lt;div class=&quot;text-[11px] mt-1 leading-none max-w-[110px] truncate ${isActive ? &#39;text-blue-200&#39; : &#39;text-gray-500&#39;}&quot;&gt;${escapeHtml(summary)}&lt;/div&gt; &lt;/div&gt; &lt;/button&gt;⁠;
-}).join('');
-container.querySelectorAll('.member-pill').forEach(btn => {
-btn.addEventListener('click', () => {
-state.activeMember = btn.getAttribute('data-member');
-renderMembers();
-});
-});
-}
-function renderCategories() {
-const container = document.getElementById('categoryTabs');
-container.innerHTML = CATEGORIES.map(cat => {
-const active = cat === state.category;
-return ⁠&lt;button type=&quot;button&quot; data-category=&quot;${escapeHtml(cat)}&quot; class=&quot;cat-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${ active ? &#39;bg-[#0B2A5B] text-[#FFE600] shadow-xs&#39; : &#39;bg-gray-100 text-gray-600 hover:bg-gray-200&#39; }&quot;&gt; ${escapeHtml(cat)} &lt;/button&gt;⁠;
-}).join('');
-container.querySelectorAll('.cat-tab').forEach(btn => {
-btn.addEventListener('click', () => {
-state.category = btn.getAttribute('data-category');
-renderCategories();
-renderMenuGrid();
-});
-});
-document.querySelectorAll('.quick-filter-btn').forEach(btn => {
-const f = btn.getAttribute('data-filter');
-const active = state.quickFilter === f;
-btn.classList.toggle('bg-[#0B2A5B]', active);
-btn.classList.toggle('text-white', active);
-btn.classList.toggle('border-[#0B2A5B]', active);
-btn.classList.toggle('text-gray-600', !active);
-btn.classList.toggle('bg-white', !active);
-});
-}
-function renderMenuGrid() {
-const grid = document.getElementById('menuGrid');
-const items = getFilteredMenu();
-document.getElementById('menuCountText').textContent = ⁠총 ${items.length}개 메뉴⁠;
-if (items.length === 0) {
-grid.innerHTML = ⁠&lt;div class=&quot;col-span-full bg-white rounded-2xl border border-gray-200 p-10 text-center&quot;&gt; &lt;div class=&quot;text-3xl mb-2&quot;&gt;🔍&lt;/div&gt; &lt;p class=&quot;text-sm font-bold text-gray-700&quot;&gt;조건에 맞는 메뉴가 없어요&lt;/p&gt; &lt;p class=&quot;text-xs text-gray-500 mt-1&quot;&gt;검색어나 필터를 초기화해보세요.&lt;/p&gt; &lt;/div&gt;⁠;
-return;
-}
-grid.innerHTML = items.map(item => {
-const btns = [];
-if (item.prices.ICED !== undefined) {
-btns.push(⁠&lt;button type=&quot;button&quot; data-id=&quot;${item.id}&quot; data-temp=&quot;ICED&quot; class=&quot;add-menu-btn flex-1 py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer border border-blue-200/80&quot;&gt; &lt;span&gt;ICED&lt;/span&gt; &lt;span&gt;${formatWon(item.prices.ICED)}&lt;/span&gt; &lt;/button&gt;⁠);
-}
-if (item.prices.HOT !== undefined) {
-btns.push(⁠&lt;button type=&quot;button&quot; data-id=&quot;${item.id}&quot; data-temp=&quot;HOT&quot; class=&quot;add-menu-btn flex-1 py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer border border-rose-200/80&quot;&gt; &lt;span&gt;HOT&lt;/span&gt; &lt;span&gt;${formatWon(item.prices.HOT)}&lt;/span&gt; &lt;/button&gt;⁠);
-}
-if (item.prices.FOOD !== undefined) {
-btns.push(⁠&lt;button type=&quot;button&quot; data-id=&quot;${item.id}&quot; data-temp=&quot;FOOD&quot; class=&quot;add-menu-btn flex-1 py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-[#0B2A5B] hover:text-[#FFE600] text-amber-900 font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer border border-amber-200&quot;&gt; &lt;span&gt;담기&lt;/span&gt; &lt;span&gt;${formatWon(item.prices.FOOD)}&lt;/span&gt; &lt;/button&gt;⁠);
-}
-return ⁠&lt;article class=&quot;bg-white rounded-2xl p-4 border border-gray-200/80 shadow-xs hover:shadow-md hover:border-[#0B2A5B]/30 transition flex flex-col justify-between gap-3&quot;&gt; &lt;div&gt; &lt;div class=&quot;flex items-start justify-between gap-2&quot;&gt; &lt;div class=&quot;flex items-center gap-2.5&quot;&gt; &lt;span class=&quot;w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-xl shrink-0&quot;&gt;${item.emoji}&lt;/span&gt; &lt;div&gt; &lt;h3 class=&quot;text-sm font-extrabold text-gray-900 leading-snug&quot;&gt;${escapeHtml(item.name)}&lt;/h3&gt; &lt;span class=&quot;text-[11px] font-medium text-gray-400&quot;&gt;${escapeHtml(item.category)}&lt;/span&gt; &lt;/div&gt; &lt;/div&gt; ${item.popular ? &#39;&lt;span class=&quot;shrink-0 text-[10px] font-extrabold bg-[#FFE600] text-[#0B2A5B] px-2 py-0.5 rounded-full&quot;&gt;인기&lt;/span&gt;&#39; : &#39;&#39;} &lt;/div&gt; &lt;p class=&quot;text-xs text-gray-500 mt-2.5 line-clamp-2&quot;&gt;${escapeHtml(item.desc)}&lt;/p&gt; &lt;/div&gt; &lt;div class=&quot;flex items-center gap-1.5 pt-1&quot;&gt; ${btns.join(&#39;&#39;)} &lt;/div&gt; &lt;/article&gt;⁠;
-}).join('');
-grid.querySelectorAll('.add-menu-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-const id = btn.getAttribute('data-id');
-const temp = btn.getAttribute('data-temp');
-const item = MENU_DATA.find(x => x.id === id);
-if (item) addOrderItem(state.activeMember, item, temp);
-});
-});
-}
-function buildGroupedOrders() {
-const map = new Map();
-state.members.forEach(member => {
-const list = state.orders[member] || [];
-list.forEach(entry => {
-const key = ⁠${entry.itemId}|${entry.temp}|${entry.option || &#39;&#39;}⁠;
-if (!map.has(key)) {
-map.set(key, {
-name: entry.name,
-temp: entry.temp,
-option: entry.option,
-unitPrice: entry.price,
-emoji: entry.emoji,
-qty: 0,
-totalPrice: 0,
-members: []
-});
-}
-const g = map.get(key);
-g.qty++;
-g.totalPrice += entry.price;
-g.members.push(member);
-});
-});
-return Array.from(map.values());
-}
-function renderOrderSummaryContent(targetEl) {
-const { totalQty } = getOrderTotals();
-if (totalQty === 0) {
-targetEl.innerHTML = ⁠&lt;div class=&quot;py-10 text-center text-gray-400&quot;&gt; &lt;div class=&quot;text-3xl mb-2&quot;&gt;🥤&lt;/div&gt; &lt;p class=&quot;text-xs font-semibold text-gray-500&quot;&gt;아직 담긴 메뉴가 없어요&lt;/p&gt; &lt;p class=&quot;text-[11px] text-gray-400 mt-1&quot;&gt;위에서 팀원을 고르고 메뉴를 눌러주세요!&lt;/p&gt; &lt;/div&gt;⁠;
-return;
-}
-if (state.summaryTab === 'grouped') {
-const grouped = buildGroupedOrders();
-targetEl.innerHTML = grouped.map(g => {
-const tempBadge = g.temp === 'ICED'
-? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">ICED</span>'
-: g.temp === 'HOT'
-? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">HOT</span>'
-: '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">디저트</span>';
-const optBadge = g.option
-? ⁠&lt;span class=&quot;text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600&quot;&gt;${escapeHtml(g.option)}&lt;/span&gt;⁠
-: '';
-return ⁠&lt;div class=&quot;p-3 rounded-xl bg-gray-50 border border-gray-200/80 flex items-start justify-between gap-2&quot;&gt; &lt;div class=&quot;min-w-0&quot;&gt; &lt;div class=&quot;flex flex-wrap items-center gap-1.5&quot;&gt; &lt;span class=&quot;text-sm font-extrabold text-gray-900&quot;&gt;${escapeHtml(g.name)}&lt;/span&gt; ${tempBadge} ${optBadge} &lt;/div&gt; &lt;div class=&quot;text-[11px] text-gray-500 mt-1&quot;&gt;주문자: ${g.members.map(escapeHtml).join(&#39;, &#39;)}&lt;/div&gt; &lt;/div&gt; &lt;div class=&quot;text-right shrink-0&quot;&gt; &lt;div class=&quot;text-sm font-extrabold text-[#0B2A5B]&quot;&gt;× ${g.qty}&lt;/div&gt; &lt;div class=&quot;text-[11px] font-semibold text-gray-600&quot;&gt;${formatWon(g.totalPrice)}&lt;/div&gt; &lt;/div&gt; &lt;/div&gt;⁠;
-}).join('');
-} else {
-const activeMembersWithOrders = state.members.filter(m => (state.orders[m] || []).length > 0);
-targetEl.innerHTML = activeMembersWithOrders.map(member => {
-const entries = state.orders[member];
-const memberSum = entries.reduce((acc, cur) => acc + cur.price, 0);
-return ⁠&lt;div class=&quot;p-3 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2&quot;&gt; &lt;div class=&quot;flex items-center justify-between border-b border-gray-200/70 pb-1.5&quot;&gt; &lt;span class=&quot;text-xs font-extrabold text-[#0B2A5B]&quot;&gt;${escapeHtml(member)}&lt;/span&gt; &lt;span class=&quot;text-xs font-bold text-gray-700&quot;&gt;${formatWon(memberSum)}&lt;/span&gt; &lt;/div&gt; &lt;div class=&quot;space-y-1.5&quot;&gt; ${entries.map(e =&gt;⁠
-<div class="flex items-center justify-between gap-2 text-xs">
-<div class="min-w-0 truncate text-gray-700">
-<span>${e.emoji} ${escapeHtml(e.name)}</span>
-<span class="text-[10px] font-bold {e.temp === &#39;ICED&#39; ? &#39;text-blue-600&#39; : e.temp === &#39;HOT&#39; ? &#39;text-rose-600&#39; : &#39;text-amber-700&#39;}&quot;&gt;
-${e.temp === &#39;FOOD&#39; ? &#39;&#39; : `(${e.temp})`}
-￼
-${e.option ? `&lt;span class=&quot;text-[10px] text-gray-400&quot;&gt;· ${escapeHtml(e.option)}&lt;/span&gt;` : &#39;&#39;}
-￼
-￼
-￼
-￼{e.uid}"
-class="remove-entry-btn text-gray-400 hover:text-red-500 p-0.5 cursor-pointer" title="삭제">
-<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-</button>
-</div>
-</div>
-⁠).join(&#39;&#39;)} &lt;/div&gt; &lt;/div&gt; ⁠;
-}).join('');
-targetEl.querySelectorAll('.remove-entry-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-removeOrderEntry(btn.getAttribute('data-remove-member'), btn.getAttribute('data-remove-uid'));
-});
-});
-}
-}
-function renderSummary() {
-const { totalQty, totalPrice, orderedMembers, perPerson } = getOrderTotals();
-document.getElementById('desktopOrderSubtitle').textContent = totalQty > 0 ? ⁠${totalQty}개 선택됨 · ${orderedMembers}명 참여⁠ : '메뉴를 담아주세요';
-document.getElementById('desktopCountInfo').textContent = ⁠${totalQty}개 · ${orderedMembers}명⁠;
-document.getElementById('desktopPerPerson').textContent = formatWon(perPerson);
-document.getElementById('desktopTotalPrice').textContent = formatWon(totalPrice);
-document.getElementById('mobileBadgeCount').textContent = totalQty;
-document.getElementById('mobilePerPersonText').textContent = ⁠1/N ${formatWon(perPerson)}⁠;
-document.getElementById('mobileTotalPrice').textContent = formatWon(totalPrice);
-document.getElementById('mobileModalSubtitle').textContent = ⁠${totalQty}개 · ${orderedMembers}명 참여⁠;
-document.getElementById('mobileModalTotalPrice').textContent = formatWon(totalPrice);
-// Update summary tab styles
-document.querySelectorAll('.summary-tab-btn, .summary-tab-btn-mobile').forEach(btn => {
-const isActive = btn.getAttribute('data-summary-tab') === state.summaryTab;
-btn.classList.toggle('bg-white', isActive);
-btn.classList.toggle('text-[#0B2A5B]', isActive);
-btn.classList.toggle('shadow-xs', isActive);
-btn.classList.toggle('text-gray-500', !isActive);
-});
-renderOrderSummaryContent(document.getElementById('desktopOrderList'));
-renderOrderSummaryContent(document.getElementById('mobileOrderList'));
-}
-function copyOrderSummary() {
-const { totalQty, totalPrice, orderedMembers, perPerson } = getOrderTotals();
-if (totalQty === 0) {
-showToast('복사할 주문 내역이 없습니다.');
-return;
-}
-const grouped = buildGroupedOrders();
-const lines = [
-⁠☕ [오늘의 빽다방 주문서]⁠,
-⁠총 ${totalQty}개 (${orderedMembers}명) / 합계 ${formatWon(totalPrice)} (1인당 약 ${formatWon(perPerson)})⁠,
-⁠──────────────⁠
-];
-grouped.forEach(g => {
-const tempStr = g.temp === 'FOOD' ? '' : ⁠(${g.temp})⁠;
-const optStr = g.option ? ⁠ [${g.option}]⁠ : '';
-lines.push(⁠• ${g.name}${tempStr}${optStr} × ${g.qty} — ${g.members.join(&#39;, &#39;)}⁠);
-});
-const text = lines.join('\n');
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(text).then(() => {
-showToast('주문서가 클립보드에 복사되었습니다!');
-}).catch(() => fallbackCopy(text));
-} else {
-fallbackCopy(text);
-}
-}
-function fallbackCopy(text) {
-const ta = document.createElement('textarea');
-ta.value = text;
-ta.style.position = 'fixed';
-ta.style.left = '-9999px';
-document.body.appendChild(ta);
-ta.select();
-try {
-document.execCommand('copy');
-showToast('주문서가 클립보드에 복사되었습니다!');
-} catch (e) {
-showToast('복사에 실패했습니다.');
-}
-document.body.removeChild(ta);
-}
-// Team Modal Logic
-function renderTeamModal() {
-const listEl = document.getElementById('teamModalList');
-listEl.innerHTML = state.members.map(m => {
-const count = (state.orders[m] || []).length;
-return ⁠&lt;div class=&quot;flex items-center justify-between px-3 py-2 bg-gray-50 rounded-xl border border-gray-200&quot;&gt; &lt;div class=&quot;flex items-center gap-2&quot;&gt; &lt;span class=&quot;text-sm font-bold text-gray-800&quot;&gt;${escapeHtml(m)}&lt;/span&gt; &lt;span class=&quot;text-[11px] text-gray-500&quot;&gt;${count &gt; 0 ?⁠${count}개 주문⁠: &#39;미정&#39;}&lt;/span&gt; &lt;/div&gt; &lt;button type=&quot;button&quot; data-del-member=&quot;${escapeHtml(m)}&quot; class=&quot;del-member-btn text-xs font-semibold text-red-500 hover:bg-red-50 px-2 py-1 rounded-lg transition cursor-pointer ${state.members.length &lt;= 1 ? &#39;opacity-30 pointer-events-none&#39; : &#39;&#39;}&quot;&gt; 삭제 &lt;/button&gt; &lt;/div&gt;⁠;
-}).join('');
-listEl.querySelectorAll('.del-member-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-if (state.members.length <= 1) return;
-const target = btn.getAttribute('data-del-member');
-state.members = state.members.filter(x => x !== target);
-delete state.orders[target];
-if (state.activeMember === target) state.activeMember = state.members[0];
-saveState();
-renderTeamModal();
-renderAll();
-});
-});
-}
-// Roulette Logic
-function getRoulettePoolItems() {
-if (state.roulettePool === 'coffee') {
-return MENU_DATA.filter(m => m.category === '커피' || m.category === '디카페인' || (m.category === '대용량' && m.name.includes('아메리카노') || m.name.includes('커피') || m.name.includes('라떼')));
-}
-if (state.roulettePool === 'noncoffee') {
-return MENU_DATA.filter(m => ['음료/티', '에이드/주스', '신메뉴/시즌'].includes(m.category));
-}
-if (state.roulettePool === 'sweet') {
-return MENU_DATA.filter(m => ['빽스치노/블렌디드', '에이드/주스'].includes(m.category) || m.name.includes('바닐라') || m.name.includes('연유') || m.name.includes('초코') || m.name.includes('원조'));
-}
-return MENU_DATA.filter(m => m.category !== '디저트');
-}
-function spinRoulette() {
-const pool = getRoulettePoolItems();
-if (pool.length === 0) return;
-const nameEl = document.getElementById('rouletteResultName');
-const emojiEl = document.getElementById('rouletteEmoji');
-const metaEl = document.getElementById('rouletteResultMeta');
-const pickBtn = document.getElementById('pickRouletteBtn');
-pickBtn.disabled = true;
-nameEl.classList.add('animate-slot');
-let ticks = 0;
-clearInterval(window.__rouletteTimer);
-window.__rouletteTimer = setInterval(() => {
-const rand = pool[Math.floor(Math.random() * pool.length)];
-emojiEl.textContent = rand.emoji;
-nameEl.textContent = rand.name;
-ticks++;
-if (ticks >= 14) {
-clearInterval(window.__rouletteTimer);
-nameEl.classList.remove('animate-slot');
-const chosen = pool[Math.floor(Math.random() * pool.length)];
-const defaultTemp = chosen.prices.ICED !== undefined ? 'ICED' : (chosen.prices.HOT !== undefined ? 'HOT' : 'FOOD');
-state.roulettePicked = { item: chosen, temp: defaultTemp };
-emojiEl.textContent = chosen.emoji;
-nameEl.textContent = ⁠${chosen.name} (${defaultTemp})⁠;
-metaEl.textContent = ⁠${formatWon(chosen.prices[defaultTemp])} · ${chosen.desc}⁠;
-pickBtn.disabled = false;
-if (typeof confetti === 'function') {
-confetti({ particleCount: 40, spread: 55, origin: { y: 0.6 } });
-}
-}
-}, 70);
-}
-// Coffee Treat Picker Logic
-function renderTreatModal() {
-const active = state.members.filter(m => (state.orders[m] || []).length > 0);
-const candidates = active.length > 0 ? active : state.members;
-const { totalPrice } = getOrderTotals();
-document.getElementById('treatCandidates').innerHTML = candidates.map(m =>
-⁠&lt;span class=&quot;text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700&quot;&gt;${escapeHtml(m)}&lt;/span&gt;⁠
-).join('');
-document.getElementById('treatWinnerAmount').textContent = ⁠총 결제 금액: ${formatWon(totalPrice)}⁠;
-}
-function spinTreatWinner() {
-const active = state.members.filter(m => (state.orders[m] || []).length > 0);
-const candidates = active.length > 0 ? active : state.members;
-if (candidates.length === 0) return;
-const nameEl = document.getElementById('treatWinnerName');
-const emojiEl = document.getElementById('treatWinnerEmoji');
-let ticks = 0;
-clearInterval(window.__treatTimer);
-window.__treatTimer = setInterval(() => {
-const rand = candidates[Math.floor(Math.random() * candidates.length)];
-nameEl.textContent = rand;
-emojiEl.textContent = '🥁';
-ticks++;
-if (ticks >= 15) {
-clearInterval(window.__treatTimer);
-const winner = candidates[Math.floor(Math.random() * candidates.length)];
-emojiEl.textContent = '🎉';
-nameEl.textContent = ⁠오늘의 물주는 &quot;${winner}&quot;님!⁠;
-if (typeof confetti === 'function') {
-confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
-}
-}
-}, 75);
-}
-function escapeHtml(str) {
-return String(str)
-.replace(/&/g, '&amp;')
-.replace(/</g, '&lt;')
-.replace(/>/g, '&gt;')
-.replace(/"/g, '&quot;')
-.replace(/'/g, '&#39;');
-}
-function renderAll() {
-renderMembers();
-renderCategories();
-renderMenuGrid();
-renderSummary();
-if (window.lucide) {
-lucide.createIcons();
-}
-}
-// Event Listeners Setup
-document.addEventListener('DOMContentLoaded', () => {
-loadState();
-// Today date
-const now = new Date();
-const days = ['일', '월', '화', '수', '목', '금', '토'];
-document.getElementById('todayDateText').textContent =
-⁠${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]}) 점심 커피 타임⁠;
-// Search
-const searchInput = document.getElementById('searchInput');
-const clearSearchBtn = document.getElementById('clearSearchBtn');
-searchInput.addEventListener('input', (e) => {
-state.search = e.target.value;
-clearSearchBtn.classList.toggle('hidden', !state.search);
-renderMenuGrid();
-});
-clearSearchBtn.addEventListener('click', () => {
-state.search = '';
-searchInput.value = '';
-clearSearchBtn.classList.add('hidden');
-renderMenuGrid();
-});
-// Quick filters
-document.querySelectorAll('.quick-filter-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-const f = btn.getAttribute('data-filter');
-state.quickFilter = state.quickFilter === f ? null : f;
-renderCategories();
-renderMenuGrid();
-});
-});
-// Summary tabs
-document.querySelectorAll('.summary-tab-btn, .summary-tab-btn-mobile').forEach(btn => {
-btn.addEventListener('click', () => {
-state.summaryTab = btn.getAttribute('data-summary-tab');
-renderSummary();
-if (window.lucide) lucide.createIcons();
-});
-});
-// Preset & Reset & Copy
-document.getElementById('loadPresetBtn').addEventListener('click', fillPopularPresets);
-document.getElementById('resetAllBtnDesktop').addEventListener('click', resetAllOrders);
-document.getElementById('resetAllBtnMobile').addEventListener('click', resetAllOrders);
-document.getElementById('copyOrderBtnDesktop').addEventListener('click', copyOrderSummary);
-document.getElementById('copyOrderBtnMobile').addEventListener('click', copyOrderSummary);
-document.getElementById('copyOrderBtnMobileModal').addEventListener('click', copyOrderSummary);
-// Mobile Order Modal
-const mobileOrderModal = document.getElementById('mobileOrderModal');
-document.getElementById('openMobileOrderModalBtn').addEventListener('click', () => mobileOrderModal.classList.remove('hidden'));
-document.getElementById('closeMobileOrderModalBtn').addEventListener('click', () => mobileOrderModal.classList.add('hidden'));
-mobileOrderModal.addEventListener('click', (e) => { if (e.target === mobileOrderModal) mobileOrderModal.classList.add('hidden'); });
-// Team Modal
-const teamModal = document.getElementById('teamModal');
-document.getElementById('manageTeamBtn').addEventListener('click', () => {
-renderTeamModal();
-teamModal.classList.remove('hidden');
-});
-document.getElementById('closeTeamModalBtn').addEventListener('click', () => teamModal.classList.add('hidden'));
-teamModal.addEventListener('click', (e) => { if (e.target === teamModal) teamModal.classList.add('hidden'); });
-document.getElementById('addMemberForm').addEventListener('submit', (e) => {
-e.preventDefault();
-const input = document.getElementById('newMemberInput');
-const name = input.value.trim();
-if (!name) return;
-if (state.members.includes(name)) {
-showToast('이미 등록된 팀원 이름입니다.');
-return;
-}
-state.members.push(name);
-state.activeMember = name;
-input.value = '';
-saveState();
-renderTeamModal();
-renderAll();
-showToast(⁠${name}님이 팀에 추가되었습니다!⁠);
-});
-// Roulette Modal
-const rouletteModal = document.getElementById('rouletteModal');
-document.getElementById('openRouletteBtn').addEventListener('click', () => {
-document.getElementById('pickRouletteTarget').textContent = state.activeMember || '팀원';
-rouletteModal.classList.remove('hidden');
-});
-document.getElementById('closeRouletteModalBtn').addEventListener('click', () => rouletteModal.classList.add('hidden'));
-rouletteModal.addEventListener('click', (e) => { if (e.target === rouletteModal) rouletteModal.classList.add('hidden'); });
-document.querySelectorAll('.roulette-pool-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-state.roulettePool = btn.getAttribute('data-pool');
-document.querySelectorAll('.roulette-pool-btn').forEach(b => {
-const active = b === btn;
-b.classList.toggle('bg-[#0B2A5B]', active);
-b.classList.toggle('text-white', active);
-b.classList.toggle('bg-gray-100', !active);
-b.classList.toggle('text-gray-700', !active);
-});
-});
-});
-document.getElementById('spinRouletteBtn').addEventListener('click', spinRoulette);
-document.getElementById('pickRouletteBtn').addEventListener('click', () => {
-if (!state.roulettePicked) return;
-addOrderItem(state.activeMember, state.roulettePicked.item, state.roulettePicked.temp);
-rouletteModal.classList.add('hidden');
-});
-// Treat Modal
-const treatModal = document.getElementById('treatModal');
-document.getElementById('openTreatBtn').addEventListener('click', () => {
-renderTreatModal();
-treatModal.classList.remove('hidden');
-});
-document.getElementById('closeTreatModalBtn').addEventListener('click', () => treatModal.classList.add('hidden'));
-treatModal.addEventListener('click', (e) => { if (e.target === treatModal) treatModal.classList.add('hidden'); });
-document.getElementById('spinTreatBtn').addEventListener('click', spinTreatWinner);
-// Sync Modal Listeners
-const syncModal = document.getElementById('syncModal');
-document.getElementById('openSyncModalBtn').addEventListener('click', () => {
-document.getElementById('roomCodeInput').value = state.roomId;
-document.getElementById('firebaseUrlInput').value = state.firebaseUrl;
-updateSyncUI();
-syncModal.classList.remove('hidden');
-});
-document.getElementById('closeSyncModalBtn').addEventListener('click', () => syncModal.classList.add('hidden'));
-syncModal.addEventListener('click', (e) => { if (e.target === syncModal) syncModal.classList.add('hidden'); });
-document.getElementById('randomRoomBtn').addEventListener('click', () => {
-const code = 'paik-' + Math.floor(1000 + Math.random() * 9000);
-document.getElementById('roomCodeInput').value = code;
-});
-document.getElementById('applyRoomBtn').addEventListener('click', () => {
-const val = document.getElementById('roomCodeInput').value.trim();
-if (!val) {
-showToast('방 코드를 입력해주세요.');
-return;
-}
-state.roomId = val.slice(0, 24);
-saveSyncConfig();
-startSyncPolling();
-showToast(⁠&quot;${state.roomId}&quot; 방에 입장했습니다!⁠);
-});
-document.getElementById('saveFirebaseBtn').addEventListener('click', () => {
-const url = document.getElementById('firebaseUrlInput').value.trim().replace(//+$/, '');
-if (!url.startsWith('https://')) {
-state.syncError = 'https:// 로 시작하는 올바른 Firebase Realtime Database 주소를 입력하세요.';
-updateSyncUI();
-return;
-}
-state.firebaseUrl = url;
-state.syncError = '';
-saveSyncConfig();
-startSyncPolling();
-showToast('실시간 DB 연결을 시작합니다!');
-});
-document.getElementById('disconnectFirebaseBtn').addEventListener('click', () => {
-state.firebaseUrl = '';
-state.syncError = '';
-document.getElementById('firebaseUrlInput').value = '';
-saveSyncConfig();
-startSyncPolling();
-showToast('Firebase 연결을 해제했습니다.');
-});
-document.getElementById('copyRoomLinkBtn').addEventListener('click', copyRoomShareLink);
-window.addEventListener('hashchange', () => {
-parseHashParams();
-startSyncPolling();
-});
-startSyncPolling();
-renderAll();
-});
+function joinRoom(){
+  var code=$("joinCode").value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{4,16}$/.test(code)){ toast("방 코드를 확인해 주세요"); return; }
+  if(code===room){ toast("이미 이 방에 있어요"); return; }
+  $("joinCode").value="";
+  switchRoom(code,false);
+  toast(code+" 방에 입장했어요");
+}
+$("joinBtn").onclick=joinRoom;
+$("joinCode").addEventListener("keydown",function(e){ if(e.key==="Enter") joinRoom(); });
+$("reconnectBtn").onclick=function(){
+  attempts=0;
+  if(ws){ try{ws.onclose=null; ws.close();}catch(e){} }
+  connect();
+};
+setInterval(function(){ renderTeam(); },30000); // 접속 상태 표시 갱신
+
+/* ============ 시작 ============ */
+renderMenu();
+renderTeam();
+connect();
 </script>
 </body>
 </html>
